@@ -251,8 +251,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			move.overrideOffensiveStat = 'def';
 		},
 		onDamage(damage, target, source, effect) {
-			if (effect.effectType !== 'Move' && source.hasType('Steel')) {
-				activateCode(this, 'iron', source.side.name, null, `suppressing indirect damage`);
+			if (effect.effectType !== 'Move' && target.hasType('Steel')) {
+				activateCode(this, 'iron', target.side.name, null, `suppressing indirect damage`);
 				return false;
 			}
 		},
