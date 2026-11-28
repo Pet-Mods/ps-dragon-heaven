@@ -579,7 +579,6 @@
     "name": "STONE",
     "desc": "Pokemon on this team with a BST of 450 or less can Mega Evolve using any Mega Stone legal in Mix and Mega.",
     "type": "team",
-    "behavior": "unique"
   },
   "suivez": {
     "id": "suivez",
@@ -655,8 +654,7 @@
     "id": "ubers",
     "name": "UBERS",
     "desc": "This team may include up to 1 Ubers-tier Pokemon.",
-    "type": "team",
-    "behavior": "unique"
+    "type": "team"
   },
   "victor": {
     "id": "victor",
