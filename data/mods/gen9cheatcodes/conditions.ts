@@ -748,7 +748,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onAfterMoveSecondarySelf(source, target, move) {
 			if (!move || move.category === 'Status' || !target || target === source || target.isAlly(source)) return;
 			if (this.field.setWeather('snowscape', source, CheatCodes)) {
-				activateCode(this, 'ski', source.side.name, source, `summoned Snowscape via ${move.name}`);
+				activateCode(this, 'ski', source.side.name, source);
 			}
 		},
 	},
