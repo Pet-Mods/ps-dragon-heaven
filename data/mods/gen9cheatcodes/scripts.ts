@@ -27,7 +27,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'eels': 'eelevate',
 	'gatr': 'sheerforce', 
 	'volt': 'teravolt', 
-	//'ski': 'slushrush', // Second effect not coded yet //"desc": "This Pokemon gains Slush Rush as an additional ability, and its successful attacks summon Snowscape.",
+	'ski': 'slushrush', 
 }
 const BONUS_MOVE_CODES: { [k: string]: string } = {
 	'eggs': 'softboiled',
