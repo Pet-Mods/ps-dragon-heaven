@@ -521,7 +521,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	// Not Coded Yet
 /*	burp: { 
 		name: "BURP",
-	},/*
+	},*/
 	burn: {
 		name: "BURN",
 		effectType: 'Condition',
@@ -740,6 +740,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				activateCode(this, 'sips', target.side.name, target);
 				this.add('-immune', target, '[from] code: SIPS');
 				return null;
+			}
+		},
+	},
+	ski: {
+		name: "SKI",
+		onAfterMoveSecondarySelf(source, target, move) {
+			if (!move || move.category === 'Status' || !target || target === source || target.isAlly(source)) return;
+			if (this.field.setWeather('snowscape', source, CheatCodes)) {
+				activateCode(this, 'ski', source.side.name, source, `summoned Snowscape via ${move.name}`);
 			}
 		},
 	},
