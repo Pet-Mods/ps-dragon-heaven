@@ -37,12 +37,6 @@
     "desc": "Ice-type Pokemon on this team treat neutral hits as resisted. Pokemon with Snow Warning also take 33% less damage from super effective hits.",
     "type": "team"
   },
-  "arctic": {
-    "id": "arctic",
-    "name": "ARCTIC",
-    "desc": "Ice-type Pokemon on this team treat neutral hits as resisted. Pokemon with Snow Warning also take 33% less damage from super effective hits.",
-    "type": "team"
-  },
   "aurora": {
     "id": "aurora",
     "name": "AURORA",
