@@ -106,7 +106,7 @@ const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 		level: 100,
 	},
 	'walker': {
-		name: "Furret",
+		name: "he walk",
 		species: 'Furret',
 		item: 'Choice Scarf',
 		ability: 'Frisk',
