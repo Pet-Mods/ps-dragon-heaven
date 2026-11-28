@@ -841,7 +841,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "VOLT",
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.type === 'Electric') {
-				activateCode(this, 'volt', attacker.side.name, attacker, `1.1x ${move.name}`);
+				activateCode(this, 'volt', attacker.side.name, attacker);
 				return this.chainModify(1.1);
 			}
 		},
