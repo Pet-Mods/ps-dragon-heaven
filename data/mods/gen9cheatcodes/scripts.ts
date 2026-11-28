@@ -90,7 +90,7 @@ const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 		level: 100,
 	},
 	'petmod': {
-		name: "Sableye",
+		name: "John Pet Mod",
 		species: 'Sableye',
 		item: 'Sablenite',
 		ability: 'Prankster',
