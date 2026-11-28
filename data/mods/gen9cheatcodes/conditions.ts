@@ -572,7 +572,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.flags['punch']) {
-				activateCode(this, 'fist', attacker.side.name, attacker, `1.3x power & no contact on ${move.name}`);
+				activateCode(this, 'fist', attacker.side.name, attacker, `boosting ${move.name}`);
 				return this.chainModify(1.3);
 			}
 		},
