@@ -20,21 +20,21 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'silent': 'soundproof',
 	// set
 	'debt': 'neutralizinggas',
+	'eels': 'eelevate',
 	'fam': 'parentalbond',
+	'gatr': 'sheerforce',
 	'gold': 'goodasgold',
 	'lets': 'levitate',
 	'monk': 'gorillatactics',
-	'eels': 'eelevate',
-	'gatr': 'sheerforce', 
+	'ski': 'slushrush',
 	'volt': 'teravolt', 
-	'ski': 'slushrush', 
 }
 const BONUS_MOVE_CODES: { [k: string]: string } = {
 	'eggs': 'softboiled',
 	'fest': 'celebrate',
 	'paid': 'makeitrain',
 	'pika': 'volttackle',
-	'rest': 'rest', // I believe the name won't break it?
+	'rest': 'rest', 
 	'trek': 'trailblaze',
 }
 const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
@@ -119,7 +119,6 @@ const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 		],
 		nature: 'Jolly',
 		gender: 'M',
-		teraType: 'Normal',
 		evs: { hp: 0, atk: 252, def: 0, spa: 0, spd: 4, spe: 252 },
 		ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
 		level: 100,
