@@ -453,6 +453,23 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			disableCode(this, 'team', pokemon.side);
 		}
 	},
+	yoink: {
+		name: "YOINK",
+		onAfterHit(target, source, move) {
+			if (!target || target === source || target.isAlly(source)) return;
+			if (source.item || source.volatiles['gem']) return;
+			const yourItem = target.takeItem(source);
+			if (!yourItem) return;
+			if (!this.singleEvent('TakeItem', yourItem, target.itemState, source, target, move, yourItem) ||
+				!source.setItem(yourItem)) {
+				target.item = yourItem.id;
+				return;
+			}
+			activateCode(this, 'yoink', source.side.name, null, `stole ${yourItem.name} from ${target.name}`);
+			this.add('-enditem', target, yourItem, '[silent]', '[from] code: YOINK', `[of] ${source}`);
+			this.add('-item', source, yourItem, '[from] code: YOINK', `[of] ${target}`);
+		},
+	},
 	zigzag: {
 		name: "ZIGZAG",
 		onBeforeMove(source, target, move) {
