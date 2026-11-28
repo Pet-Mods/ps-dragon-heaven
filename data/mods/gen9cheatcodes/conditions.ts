@@ -293,7 +293,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		// terrain effect implemented in each terrain
 		// hazard immunity effect hardcoded in each hazard
 	},
-	papers: {
+	/* papers: {
 		name: "PAPERS",
 		onDamage(damage, target, source, effect) {
 			if (effect && effect.id === 'stealthrock') {
@@ -307,7 +307,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				return this.chainModify(0.5);
 			}
 		},
-	},
+	}, */
 	petmod: {
 		name: "PETMOD",
 	},
@@ -404,7 +404,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "TACKLE",
 		onAnySwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'tackle', pokemon.side.name, null, `${pokemon.name} used Tackle`);
+			activateCode(this, 'tackle', pokemon.side.name`);
 			this.actions.useMove('Tackle', pokemon);
 		},
 	},
