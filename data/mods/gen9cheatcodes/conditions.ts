@@ -728,7 +728,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onModifySpD(spd, pokemon) {
 			if (this.field.isWeather('sandstorm')) {
-				activateCode(this, 'rock', pokemon.side.name, pokemon, `1.5x Sp. Def in Sandstorm`);
+				activateCode(this, 'rock', pokemon.side.name, pokemon);
 				return this.chainModify(1.5);
 			}
 		},
