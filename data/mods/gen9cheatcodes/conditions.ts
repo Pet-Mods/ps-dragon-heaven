@@ -607,7 +607,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "HAIL",
 		onSwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'hail', pokemon.side.name, pokemon, `${pokemon.name} used Hail`);
+			activateCode(this, 'hail', pokemon.side.name, pokemon`);
 			this.actions.useMove('Hail', pokemon);
 		},
 	},
