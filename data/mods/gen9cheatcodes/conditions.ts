@@ -501,9 +501,10 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
-	burp: {
+	// Not Coded Yet
+/*	burp: { 
 		name: "BURP",
-	},
+	},/*
 	burn: {
 		name: "BURN",
 		effectType: 'Condition',
