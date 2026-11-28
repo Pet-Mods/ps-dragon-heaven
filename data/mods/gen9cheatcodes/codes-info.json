@@ -94,12 +94,6 @@
     "desc": "Pokemon on this team use Metronome at the end of each of their turns.",
     "type": "team"
   },
-  "chaos": {
-    "id": "chaos",
-    "name": "CHAOS",
-    "desc": "Pokemon on this team use Metronome at the end of each of their turns.",
-    "type": "team"
-  },
   "chip": {
     "id": "chip",
     "name": "CHIP",
@@ -110,18 +104,6 @@
     "id": "chroma",
     "name": "CHROMA",
     "desc": "Pokemon on this team have their stats (except Speed) multiplied by 1 + (0.5 * number of allies sharing their Pokedex color).",
-    "type": "team"
-  },
-  "chroma": {
-    "id": "chroma",
-    "name": "CHROMA",
-    "desc": "Pokemon on this team have their stats (except Speed) multiplied by 1 + (0.5 * number of allies sharing their Pokedex color).",
-    "type": "team"
-  },
-  "climax": {
-    "id": "climax",
-    "name": "CLIMAX",
-    "desc": "When this team has 1 Pokemon remaining, it gains +1 Attack, Sp. Atk, and Speed on switch-in.",
     "type": "team"
   },
   "climax": {
@@ -142,12 +124,6 @@
     "desc": "All active Pokemon gain Poison-type and the effects of Corrosion.",
     "type": "team"
   },
-  "cobras": {
-    "id": "cobras",
-    "name": "COBRAS",
-    "desc": "All active Pokemon gain Poison-type and the effects of Corrosion.",
-    "type": "team"
-  },
   "coffee": {
     "id": "coffee",
     "name": "COFFEE",
@@ -160,19 +136,6 @@
     "desc": "Pokemon on this team gain Magic Guard and Mystical Fire as an extra move.",
     "type": "team",
     "behavior": "ability"
-  },
-  "coven": {
-    "id": "coven",
-    "name": "COVEN",
-    "desc": "Pokemon on this team gain Magic Guard and Mystical Fire as an extra move.",
-    "type": "team",
-    "behavior": "ability"
-  },
-  "cowboy": {
-    "id": "cowboy",
-    "name": "COWBOY",
-    "desc": "This team's ballistic moves have 1.3x power and accuracy, and all team members gain Milk Drink as an extra move.",
-    "type": "team"
   },
   "cowboy": {
     "id": "cowboy",
