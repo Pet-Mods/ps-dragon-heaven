@@ -294,7 +294,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		// hazard immunity effect hardcoded in each hazard
 	},
 	papers: {
-		name: "PAPERS", // Added Stealth Rock immunity in moves.ts of Stealth Rock
+		name: "PAPERS",
+		// hardcoded in Stealth Rock
 	}, 
 	petmod: {
 		name: "PETMOD",
@@ -392,7 +393,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "TACKLE",
 		onAnySwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'tackle', pokemon.side.name`);
+			activateCode(this, 'tackle', pokemon.side.name);
 			this.actions.useMove('Tackle', pokemon);
 		},
 	},
@@ -595,7 +596,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "HAIL",
 		onSwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'hail', pokemon.side.name, pokemon`);
+			activateCode(this, 'hail', pokemon.side.name, pokemon);
 			this.actions.useMove('Hail', pokemon);
 		},
 	},
@@ -734,7 +735,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	ski: {
 		name: "SKI",
 		onAfterMoveSecondarySelf(source, target, move) {
-			if (!move || move.category === 'Status' || !target || target === source || target.isAlly(source)) return;
+			if (!move || move.category === 'Status' || !target ||
+				target === source || target.isAlly(source)) return;
 			if (this.field.setWeather('snowscape', source, CheatCodes)) {
 				activateCode(this, 'ski', source.side.name, source);
 			}

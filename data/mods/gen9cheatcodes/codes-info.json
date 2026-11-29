@@ -285,10 +285,10 @@
   "god": {
     "id": "god",
     "name": "GOD",
-    "desc": "Fills the final 3 team slots with Arceus forms copying the primary type and moveset (without set codes) of the first 3 Pokemon. Normal Arceus copies the slot's item (excluding Mega Stones and Z-Crystals), while other types hold their matching Plate. All Arceus have 31 IVs and 84 EVs in every stat.",
+    "desc": "Generates 3 Arceus with formes that the primary type and moveset (without set codes) of the first 3 Pokemon. Each Arceus will have their respective Plate, or the item of its moveset donor if it is Arceus-Normal.",
     "type": "team",
     "behavior": "unique",
-    "effectDetails": "<b>Fills slots 4–6 with Arceus forms mirroring slots 1–3:</b><br /><b>Forme:</b> Matches the source Pokemon's primary type (defaulting to Arceus-Normal if typeless)<br /><b>Item:</b> Matching Plate (or copies the source Pokemon's item for Arceus-Normal, excluding Mega Stones and Z-Crystals)<br /><b>Ability:</b> Multitype<br /><b>Moveset:</b> Copies the source Pokemon's moves (reordered if needed to prevent triggering a set code)<br /><b>Stats:</b> Level 100 | 31 IVs in all stats | 84 EVs in all stats"
+    "effectDetails": "<b>Fills the rest of the team with Arceus forms mirroring slots the first 3 slots, respectively:</b><br /><b>Forme:</b> Matches the donor Pokemon's primary type<br /><b>Item:</b> Matching Plate for is forme (Arceus-Normal will copy the donor's item, excluding Mega Stones and Z-Crystals)<br /><b>Ability:</b> Multitype<br /><b>Moveset:</b> Matches the donor. Set codes will not trigger, even if the set should create one.<br /><b>Stats:</b> Each Arceus will have 31 IVs/84 EVs."
   },
   "gofish": {
     "id": "gofish",
