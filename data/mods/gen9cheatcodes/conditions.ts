@@ -293,21 +293,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		// terrain effect implemented in each terrain
 		// hazard immunity effect hardcoded in each hazard
 	},
-	/* papers: {
-		name: "PAPERS",
-		onDamage(damage, target, source, effect) {
-			if (effect && effect.id === 'stealthrock') {
-				activateCode(this, 'papers', target.side.name, null, `blocked Stealth Rock on ${target.name}`);
-				return false;
-			}
-		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (move.type === 'Rock') {
-				activateCode(this, 'papers', target.side.name, null, `halved Rock damage on ${target.name}`);
-				return this.chainModify(0.5);
-			}
-		},
-	}, */
+	papers: {
+		name: "PAPERS", // Added Stealth Rock immunity in moves.ts of Stealth Rock
+	}, 
 	petmod: {
 		name: "PETMOD",
 	},
