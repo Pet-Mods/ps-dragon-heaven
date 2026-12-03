@@ -99,6 +99,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	bugsy: {
 		name: "BUGSY",
 	},
+	chaos: {
+		name: "CHAOS",
+		onResidual(pokemon) {
+			const move = this.dex.moves.get('Metronome');
+			activateCode(this, 'chaos', pokemon.side.name, null, `using ${move}`);
+			this.actions.useMove(move, pokemon);
+		},
+	},
 	coffee: {
 		name: "COFFEE",
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
@@ -158,6 +166,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	fluffy: {
 		name: "FLUFFY",
+	},
+	forest: {
+		name: "FOREST",
+		onHit(target, source, move) {
+			if (move.type === 'Grass' && !target.hasType('Grass') && target.addType('Grass')) {
+				activateCode(this, 'forest', source.side.name, null, `added Grass type to ${target.name}`);
+				this.add('-start', target, 'typeadd', 'Grass', '[from] move: Forest\'s Curse');
+			}
+		},
 	},
 	four: {
 		name: "FOUR",
@@ -276,6 +293,13 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		// terrain effect implemented in each terrain
 		// hazard immunity effect hardcoded in each hazard
 	},
+	papers: {
+		name: "PAPERS",
+		// hardcoded in Stealth Rock
+	}, 
+	petmod: {
+		name: "PETMOD",
+	},
 	pride: {
 		name: "PRIDE",
 		onModifyDamage(dmg, source, target, move) {
@@ -328,6 +352,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	shower: {
 		name: "SHOWER",
 	},
+	silent: {
+		name: "SILENT",
+	},
 	sleuth: {
 		name: "SLEUTH",
 		onStart(pokemon) {
@@ -362,6 +389,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.add('html', `<div class="infobox"><details><summary>Set for ${name}:</summary>Item: ${item}<br />Moves:<br />${moves}</details></div>`);
 		},
 	},
+	tackle: {
+		name: "TACKLE",
+		onAnySwitchIn(pokemon) {
+			if (!pokemon.hp || pokemon.fainted) return;
+			activateCode(this, 'tackle', pokemon.side.name);
+			this.actions.useMove('Tackle', pokemon);
+		},
+	},
 	tracks: {
 		name: "TRACKS",
 		onAnyAccuracy(accuracy, target, source, move) {
@@ -393,6 +428,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (typeof accuracy === 'number') return accuracy * 1.1;
 		},
 	},
+	walker: {
+		name: "WALKER",
+	},
 	wizard: {
 		name: "WIZARD",
 	},
@@ -403,6 +441,23 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.baseTypes = pokemon.types = ['Dragon', 'Electric'];
 			disableCode(this, 'team', pokemon.side);
 		}
+	},
+	yoink: {
+		name: "YOINK",
+		onAfterHit(target, source, move) {
+			if (!target || target === source || target.isAlly(source)) return;
+			if (source.item || source.volatiles['gem']) return;
+			const yourItem = target.takeItem(source);
+			if (!yourItem) return;
+			if (!this.singleEvent('TakeItem', yourItem, target.itemState, source, target, move, yourItem) ||
+				!source.setItem(yourItem)) {
+				target.item = yourItem.id;
+				return;
+			}
+			activateCode(this, 'yoink', source.side.name, null, `stole ${yourItem.name} from ${target.name}`);
+			this.add('-enditem', target, yourItem, '[silent]', '[from] code: YOINK', `[of] ${source}`);
+			this.add('-item', source, yourItem, '[from] code: YOINK', `[of] ${target}`);
+		},
 	},
 	zigzag: {
 		name: "ZIGZAG",
@@ -452,6 +507,10 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
+	// Not Coded Yet
+/*	burp: { 
+		name: "BURP",
+	},*/
 	burn: {
 		name: "BURN",
 		effectType: 'Condition',
@@ -474,6 +533,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	debt: {
 		name: "DEBT",
 	},
+	eels: {
+		name: "EELS",
+	},
 	eggs: {
 		name: "EGGS",
 	},
@@ -489,6 +551,23 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 	fish: {
 		name: "FISH",
+	},
+	fist: {
+		name: "FIST",
+		onModifyMove(move, pokemon, target) {
+			if (move.flags['punch']) {
+				delete move.flags['contact'];
+			}
+		},
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['punch']) {
+				activateCode(this, 'fist', attacker.side.name, attacker, `boosting ${move.name}`);
+				return this.chainModify(1.3);
+			}
+		},
+	},
+	gatr: {
+		name: "GATR",
 	},
 	gene: {
 		name: "GENE",
@@ -512,6 +591,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	gold: {
 		name: "GOLD",
+	},
+	hail: {
+		name: "HAIL",
+		onSwitchIn(pokemon) {
+			if (!pokemon.hp || pokemon.fainted) return;
+			activateCode(this, 'hail', pokemon.side.name, pokemon);
+			this.actions.useMove('Hail', pokemon);
+		},
 	},
 	heal: {
 		name: "HEAL",
@@ -611,12 +698,27 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	pika: {
 		name: "PIKA",
 	},
+	rest: {
+		name: "REST",
+	},
 	rise: {
 		name: "RISE",
 		onSourceAfterFaint(length, target, source, effect) {
 			if (effect?.effectType === 'Move') {
 				const bestStat = source.getBestStat(true, true);
 				this.boost({ [bestStat]: length }, source);
+			}
+		},
+	},
+	rock: {
+		name: "ROCK",
+		onImmunity(type) {
+			if (type === 'sandstorm') return false;
+		},
+		onModifySpD(spd, pokemon) {
+			if (this.field.isWeather('sandstorm')) {
+				activateCode(this, 'rock', pokemon.side.name, pokemon);
+				return this.chainModify(1.5);
 			}
 		},
 	},
@@ -627,6 +729,16 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				activateCode(this, 'sips', target.side.name, target);
 				this.add('-immune', target, '[from] code: SIPS');
 				return null;
+			}
+		},
+	},
+	ski: {
+		name: "SKI",
+		onAfterMoveSecondarySelf(source, target, move) {
+			if (!move || move.category === 'Status' || !target ||
+				target === source || target.isAlly(source)) return;
+			if (this.field.setWeather('snowscape', source, CheatCodes)) {
+				activateCode(this, 'ski', source.side.name, source);
 			}
 		},
 	},
@@ -693,6 +805,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	trek: {
+		name: "TREK",
+	},
 	true: {
 		name: "TRUE",
 		onModifyMove(move, pokemon, target) {
@@ -709,6 +824,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			for (const pokemon of this.getAllActive()) {
 				pokemon.addVolatile('perishsong', target, CheatCodes);
 				this.add('-start', pokemon, 'perish3', '[silent]');
+			}
+		},
+	},
+	volt: {
+		name: "VOLT",
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.type === 'Electric') {
+				activateCode(this, 'volt', attacker.side.name, attacker);
+				return this.chainModify(1.1);
 			}
 		},
 	},
