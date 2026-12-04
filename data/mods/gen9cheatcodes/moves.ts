@@ -64,7 +64,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onSwitchIn(pokemon) {
 				const ignoreByCode = pokemon.m.codes['effect'].includes('noclip') ||
-					pokemon.volatiles['noclip'] || pokemon.volatiles['bootie'];
+					pokemon.volatiles['noclip'] || pokemon.volatiles['bootie'] || pokemon.volatiles['papers'];
 				if (pokemon.hasItem('heavydutyboots') || ignoreByCode) return;
 				const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('stealthrock')), -6, 6);
 				this.damage(pokemon.maxhp * (2 ** typeMod) / 8);
