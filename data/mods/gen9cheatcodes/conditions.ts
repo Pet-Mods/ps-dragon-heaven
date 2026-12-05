@@ -129,6 +129,16 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	cowboy: {
+		name: "COWBOY",
+		onBasePowerPriority: 23,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['bullet']) {
+				this.debug('COWBOY boost');
+				return this.chainModify([0x14CD, 0x1000]);
+			}
+		},
+	},
 	crash: {
 		name: "CRASH",
 		onStart(pokemon) {
@@ -274,6 +284,23 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	latios: { // TODO CODE SECOND EFFECT: the first Pokemon you send out in battle gains the Levitate ability. 
+		name: "LATIOS",
+		onModifyAtkPriority: 5,
+		onModifyAtk(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+		onModifySpAPriority: 5,
+		onModifySpA(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+	}
 	lmfao: {
 		name: "LMFAO",
 		onModifyMove(move, pokemon, target) {
@@ -282,6 +309,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			move.selfSwitch = true;
 		},
 	},
+	lowest: { // Check once
+	onStart(pokemon) {
+			const worstStat = pokemon.getWorstStat(true, true);
+			this.boost({[worstStat]: 1}, pokemon);
+		},
+	}
 	neuter: {
 		name: "NEUTER",
 	},
@@ -513,6 +546,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
+
+	
 	// Not Coded Yet
 /*	burp: { 
 		name: "BURP",
@@ -559,6 +594,17 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onStart(pokemon) {
 			this.boost({ spe: 1 }, pokemon, pokemon, CheatCodes, false, true);
 			disableCode(this, 'set', null, pokemon);
+		},
+	},
+	fat: { // Check once
+		name: "FAT",
+		onModifyWeightPriority: 1,
+		onModifyWeight(weighthg) {
+			return weighthg * 4;
+		},
+		onModifyTypePriority: -1,
+		onModifyType(move, pokemon) {
+			if (move.id === 'heavyslam')	move.type = pokemon.getTypes()[0];
 		},
 	},
 	fest: {
@@ -863,6 +909,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				pokemon.addVolatile('perishsong', target, CheatCodes);
 				this.add('-start', pokemon, 'perish3', '[silent]');
 			}
+		},
+	},
+	vine: {
+		name: "VINE",
+		onModifyMovePriority: -1,
+		onModifyMove(move, pokemon, target) { // Not sure if this is the correct way
+			if (move.id === 'vinewhip') move.basePower *= 2;
+			if (pokemon.getStat('spa', false, true) > pokemon.getStat('atk', false, true)) move.category = 'Special';
 		},
 	},
 	volt: {
