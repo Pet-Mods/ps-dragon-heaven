@@ -312,6 +312,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "QUETTA",
 		// implemented in the scripts
 	},
+	quip: {
+		name: "QUIP",
+		onStart(pokemon) {
+			this.actions.useMove('taunt', pokemon);
+		},
+	},
 	return: {
 		name: "RETURN",
 		onStart(pokemon) {
@@ -531,6 +537,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (!target.hp || move.category === 'Status' || target.isAlly(source)) return;
 			activateCode(this, 'chip', source.side.name, source);
 			this.damage(target.maxhp / 16, target, source, this.effect);
+		},
+	},
+	claw: {
+		name: "CLAW",
+		onBasePowerPriority: 21,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['contact']) {
+				return this.chainModify([5325, 4096]);
+			}
 		},
 	},
 	debt: {
