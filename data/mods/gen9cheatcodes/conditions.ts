@@ -361,6 +361,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.addVolatile('foresight', pokemon, CheatCodes);
 		},
 	},
+	spin: {
+  		name: "SPIN",
+	},
 	/* spikes: {
 		name: "SPIKES",
 	}, */
@@ -598,6 +601,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (!pokemon.hp || pokemon.fainted) return;
 			activateCode(this, 'hail', pokemon.side.name, pokemon);
 			this.actions.useMove('Hail', pokemon);
+		},
+	},
+	haze: {
+		name: "HAZE",
+		onStart(pokemon) {
+			this.actions.useMove('haze', pokemon);
 		},
 	},
 	heal: {
