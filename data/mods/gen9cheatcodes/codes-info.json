@@ -790,7 +790,8 @@
     "id": "vine",
     "name": "VINE",
     "desc": "Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.",
-    "type": "set"
+    "type": "set",
+    "behavior": "move",
   },
   "volt": {
     "id": "volt",
