@@ -564,6 +564,20 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	fest: {
 		name: "FEST",
 		},
+	fire: { // Copied from STAR but I think that code doesnt work as intended || "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
+		name: "FIRE",
+		onModifyMove(move, pokemon, target) {
+			if (move.id === pokemon.getMoveSlot(0)?.id) {
+				move.type = 'Fire';
+			};
+		},
+		onBasePower(bp, source, target, move) {
+			if (move.id === source.getMoveSlot(0)?.id) {
+				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
+				return bp * 1.2;
+			};
+		},
+	},
 	fish: {
 		name: "FISH",
 	},
@@ -775,8 +789,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
-	star: {
-		name: "STAR",
+	star: { // Check if this works correctly, the primary type should change right? "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
+		name: "STAR", // I dont remember how to use setType
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fairy';
