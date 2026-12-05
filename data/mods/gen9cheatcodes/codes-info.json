@@ -43,6 +43,18 @@
     "desc": "Rotates the active weather every turn, Snow -> Rain -> Sun -> Sand.",
     "type": "team"
   },
+  "baby": {
+    "id": "baby",
+    "name": "BABY",
+    "desc": "If this Pokemon is knocked out, it devolves the Pokemon that knocked it out to its first stage.",
+    "type": "set"
+  },
+  "beat": {
+    "id": "beat",
+    "name": "BEAT",
+    "desc": "This Pokemon's damaging moves are powered up by x1.3 every even-numbered turn.",
+    "type": "set"
+  },
   "bees": {
     "id": "bees",
     "name": "BEES",
@@ -75,6 +87,12 @@
     "behavior": "unique",
     "effectDetails": "<b>Adds this Pokemon to the team:</b><br />Bugsy's Ledian (Ledian) (M)<br />Types: Bug, Fighting<br />Item: Life Orb<br />Ability: Iron Fist<br />Nature: Jolly<br />Level: 100<br />EVs: 252 Atk / 4 SpD / 252 Spe<br />Moves: U-turn, Drain Punch, Ice Punch, Thunder Punch<br /><br /><b>Inherits base stats from:</b><br />1st Pokemon: Atk<br />2nd Pokemon: Def<br />3rd Pokemon: SpA<br />4th Pokemon: SpD<br />5th Pokemon: HP and Spe"
   },
+  "buns": {
+    "id": "buns",
+    "name": "BUNS",
+    "desc": "When this Pokemon misses a move, it raises its highest attacking stat and accuracy increase by 1.",
+    "type": "set"
+  },
   "burn": {
     "id": "burn",
     "name": "BURN",
@@ -105,6 +123,12 @@
     "name": "CHROMA",
     "desc": "Pokemon on this team have their stats (except Speed) multiplied by 1 + (0.5 * number of allies sharing their Pokedex color).",
     "type": "team"
+  },
+  "claw": {
+    "id": "claw",
+    "name": "CLAW",
+    "desc": "This Pokemon's contact moves deal 1.3x damage.",
+    "type": "set"
   },
   "climax": {
     "id": "climax",
@@ -156,6 +180,12 @@
     "type": "set",
     "behavior": "ability"
   },
+  "dmax": {
+    "id": "dmax",
+    "name": "DMAX",
+    "desc": "On switch-in, this pokemon becomes Dynamaxed for one turn.",
+    "type": "set"
+  },
   "drake": {
     "id": "drake",
     "name": "DRAKE",
@@ -188,6 +218,12 @@
     "desc": "Pokemon on this team gain the Psychic type and Synchronize.",
     "type": "team",
     "behavior": "ability"
+  },
+  "evil": {
+    "id": "evil",
+    "name": "EVIL",
+    "desc": "This Pokemon's primary type becomes Dark-type.",
+    "type": "set"
   },
   "exequy": {
     "id": "exequy",
@@ -222,6 +258,12 @@
     "desc": "This Pokemon gains Celebrate as a 5th move.",
     "type": "set",
     "behavior": "move"
+  },
+  "fire": {
+    "id": "fire",
+    "name": "FIRE",
+    "desc": "The primary typing of this Pokemon changes to Fire, and its first move becomes a Fire type move with its BP boosted by x1.2.",
+    "type": "set"
   },
   "fish": {
     "id": "fish",
@@ -314,6 +356,12 @@
     "desc": "This Pokemon uses Hail on switch-in.",
     "type": "set"
   },
+  "haze": {
+    "id": "haze",
+    "name": "HAZE",
+    "desc": "This Pokemon uses Haze on switch-in.",
+    "type": "set"
+  },
   "heal": {
     "id": "heal",
     "name": "HEAL",
@@ -338,6 +386,24 @@
     "desc": "All Pokemon gain a Quark Drive boost that can stack with Quark Drive. Steel types: immune to indirect damage, use Defense when attacking if higher than Attack.",
     "type": "team"
   },
+  "juke": {
+    "id": "juke",
+    "name": "JUKE",
+    "desc": "Once per battle, upon switching in, this Pokemon takes no damage until the start of the next turn.",
+    "type": "set"
+  },
+  "king": {
+    "id": "king",
+    "name": "KING",
+    "desc": "The Pokemon gains King's Shield as additional move and Supreme Overlord as an additional ability.",
+    "type": "set"
+  },
+  "larp": {
+    "id": "larp",
+    "name": "LARP",
+    "desc": "Once per switch-in, after being hit by an attack, this Pokemon copies the foe's used move at 50% power.",
+    "type": "set"
+  },
   "latios": {
     "id": "latios",
     "name": "LATIOS",
@@ -348,6 +414,12 @@
     "id": "lazy",
     "name": "LAZY",
     "desc": "Pokemon with the Drowsy condition can't switch while this Pokemon is on the field.",
+    "type": "set"
+  },
+  "less": {
+    "id": "less",
+    "name": "LESS",
+    "desc": "If the opponent has more active Pokemon, this Pokemon's attacks have 1.2x power.",
     "type": "set"
   },
   "lets": {
@@ -380,6 +452,13 @@
     "name": "LUCK",
     "desc": "This Pokemon gains +2 Crit ratio, and has its moves' secondary effect chances doubled.",
     "type": "set"
+  },
+  "martyr": {
+    "id": "martyr",
+    "name": "MARTYR",
+    "desc": "The entire team gains the ability Supreme Overlord.",
+    "type": "team",
+    "behavior": "ability"
   },
   "mega": {
     "id": "mega",
@@ -446,6 +525,13 @@
     "desc": "Pokemon on this team are immune to Stealth Rock and take 0.5x damage from Rock-type moves.",
     "type": "team"
   },
+  "pawn": {
+    "id": "pawn",
+    "name": "PAWN",
+    "desc": "This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.",
+    "type": "set"
+    "behavior": "move"
+  },
   "petmod": {
     "id": "petmod",
     "name": "PETMOD",
@@ -469,11 +555,29 @@
     "behavior": "pokemon",
     "effectDetails": "<b>Adds this Pokemon to the team:</b><br />Pyroar-Midga (Pyroar-Mega) (N)<br />Item: Charcoal<br />Ability: Fire Mane<br />Nature: Naive<br />Level: 100<br />EVs: 128 Atk / 128 SpA / 252 Spe<br />Moves: Fire Lash, Fire Blast, Hyper Voice, Work Up"
   },
+  "pulp": {
+    "id": "pulp",
+    "name": "PULP",
+    "desc": "Activates held Berry's effect (without consuming it) on landing a contact move successfuly. Activates once on multi-hit attacks.",
+    "type": "set"
+  },
+  "qa": {
+    "id": "qa",
+    "name": "QA",
+    "desc": "Learns two random moves known by its teammates. Re-randomizes each turn.",
+    "type": "set"
+  },
   "quetta": {
     "id": "quetta",
     "name": "QUETTA",
     "desc": "All team members lose their held item and gain +20 in all of their base stats, except HP.",
     "type": "team"
+  },
+  "quip": {
+    "id": "quip",
+    "name": "QUIP",
+    "desc": "This Pokemon uses Taunt on switch-in.",
+    "type": "set"
   },
   "rest": {
     "id": "rest",
@@ -531,6 +635,12 @@
     "desc": "The last Pokemon on this team has Drizzle on top of its regular Ability.",
     "type": "team"
   },
+  "sick": {
+    "id": "sick",
+    "name": "SICK",
+    "desc": "This Pokemon's contact moves get a 20% chance to Poison. If the move can already cause Poison, it gets a 20% chance to upgrade Poison to Toxic.",
+    "type": "set"
+  },
   "silent": {
     "id": "silent",
     "name": "SILENT",
@@ -556,6 +666,13 @@
     "name": "SLEUTH",
     "desc": "Reveals all team members, items, and moves of the opponent. All active pokemon are identified (Ghost types are not immune to Normal/Fighting).",
     "type": "team"
+  },
+  "spin": {
+    "id": "spin",
+    "name": "SPIN",
+    "desc": "This Pokemon gains Rapid Spin as an additional move.",
+    "type": "set"
+    "behavior": "move"
   },
   "spooky": {
     "id": "spooky",
@@ -599,6 +716,12 @@
     "name": "SURVEY",
     "desc": "The opponent's Item and Moves are revealed on switch-in.",
     "type": "team"
+  },
+  "swap": {
+    "id": "swap",
+    "name": "SWAP",
+    "desc": "This Pokemon uses Trick on switch-in if it started the battle with no item.",
+    "type": "set"
   },
   "tackle": {
     "id": "tackle",
@@ -662,6 +785,13 @@
     "name": "VICTOR",
     "desc": "This team gains one use of V-Create across the whole team, and all of its Pokemon have their accuracy multiplied by 1.1x.",
     "type": "team"
+  },
+  "vine": {
+    "id": "vine",
+    "name": "VINE",
+    "desc": "Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.",
+    "type": "set",
+    "behavior": "move",
   },
   "volt": {
     "id": "volt",

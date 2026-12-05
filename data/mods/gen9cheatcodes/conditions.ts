@@ -129,6 +129,16 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	cowboy: {
+		name: "COWBOY",
+		onBasePowerPriority: 23,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['bullet']) {
+				this.debug('COWBOY boost');
+				return this.chainModify([0x14CD, 0x1000]);
+			}
+		},
+	},
 	crash: {
 		name: "CRASH",
 		onStart(pokemon) {
@@ -274,6 +284,23 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	latios: { // TODO CODE SECOND EFFECT: the first Pokemon you send out in battle gains the Levitate ability. 
+		name: "LATIOS",
+		onModifyAtkPriority: 5,
+		onModifyAtk(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+		onModifySpAPriority: 5,
+		onModifySpA(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+	}
 	lmfao: {
 		name: "LMFAO",
 		onModifyMove(move, pokemon, target) {
@@ -282,6 +309,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			move.selfSwitch = true;
 		},
 	},
+	lowest: { // Check once
+	onStart(pokemon) {
+			const worstStat = pokemon.getWorstStat(true, true);
+			this.boost({[worstStat]: 1}, pokemon);
+		},
+	}
 	neuter: {
 		name: "NEUTER",
 	},
@@ -311,6 +344,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	quetta: {
 		name: "QUETTA",
 		// implemented in the scripts
+	},
+	quip: {
+		name: "QUIP",
+		onStart(pokemon) {
+			this.actions.useMove('taunt', pokemon);
+		},
 	},
 	return: {
 		name: "RETURN",
@@ -507,6 +546,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
+
+	
 	// Not Coded Yet
 /*	burp: { 
 		name: "BURP",
@@ -530,6 +571,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.damage(target.maxhp / 16, target, source, this.effect);
 		},
 	},
+	claw: {
+		name: "CLAW",
+		onBasePowerPriority: 21,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['contact']) {
+				return this.chainModify([5325, 4096]);
+			}
+		},
+	},
 	debt: {
 		name: "DEBT",
 	},
@@ -546,9 +596,34 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			disableCode(this, 'set', null, pokemon);
 		},
 	},
+	fat: { // Check once
+		name: "FAT",
+		onModifyWeightPriority: 1,
+		onModifyWeight(weighthg) {
+			return weighthg * 4;
+		},
+		onModifyTypePriority: -1,
+		onModifyType(move, pokemon) {
+			if (move.id === 'heavyslam')	move.type = pokemon.getTypes()[0];
+		},
+	},
 	fest: {
 		name: "FEST",
 		},
+	fire: { // Copied from STAR but I think that code doesnt work as intended || "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
+		name: "FIRE",
+		onModifyMove(move, pokemon, target) {
+			if (move.id === pokemon.getMoveSlot(0)?.id) {
+				move.type = 'Fire';
+			};
+		},
+		onBasePower(bp, source, target, move) {
+			if (move.id === source.getMoveSlot(0)?.id) {
+				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
+				return bp * 1.2;
+			};
+		},
+	},
 	fish: {
 		name: "FISH",
 	},
@@ -598,6 +673,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (!pokemon.hp || pokemon.fainted) return;
 			activateCode(this, 'hail', pokemon.side.name, pokemon);
 			this.actions.useMove('Hail', pokemon);
+		},
+	},
+	haze: {
+		name: "HAZE",
+		onStart(pokemon) {
+			this.actions.useMove('haze', pokemon);
 		},
 	},
 	heal: {
@@ -742,6 +823,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	spin: {
+  		name: "SPIN",
+	},
 	stab: {
 		name: 'STAB',
 		onModifyDamage(dmg, source, target, move) {
@@ -751,8 +835,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
-	star: {
-		name: "STAR",
+	star: { // Check if this works correctly, the primary type should change right? "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
+		name: "STAR", // I dont remember how to use setType
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fairy';
@@ -825,6 +909,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				pokemon.addVolatile('perishsong', target, CheatCodes);
 				this.add('-start', pokemon, 'perish3', '[silent]');
 			}
+		},
+	},
+	vine: {
+		name: "VINE",
+		onModifyMovePriority: -1,
+		onModifyMove(move, pokemon, target) { // Not sure if this is the correct way
+			if (move.id === 'vinewhip') move.basePower *= 2;
+			if (pokemon.getStat('spa', false, true) > pokemon.getStat('atk', false, true)) move.category = 'Special';
 		},
 	},
 	volt: {

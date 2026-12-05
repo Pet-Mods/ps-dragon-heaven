@@ -24,18 +24,26 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'fam': 'parentalbond',
 	'gatr': 'sheerforce',
 	'gold': 'goodasgold',
+	'king': 'supremeoverlord',
 	'lets': 'levitate',
+	'martyr': 'supremeoverlord',
 	'monk': 'gorillatactics',
 	'ski': 'slushrush',
 	'volt': 'teravolt', 
 }
 const BONUS_MOVE_CODES: { [k: string]: string } = {
+	'cowboy': 'milkdrink',
 	'eggs': 'softboiled',
+	'fat': 'heavyslam',
 	'fest': 'celebrate',
+	'king': 'kingsshield',
 	'paid': 'makeitrain',
+	'pawn': 'revivalblessing', // Semi Coded: 2nd effect not coded yet || This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.
 	'pika': 'volttackle',
+	'spin': 'rapidspin',
 	'rest': 'rest', 
 	'trek': 'trailblaze',
+	'vine': 'vinewhip', // 2nd effect  coded but check it || Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.
 }
 const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 	'apples': {
