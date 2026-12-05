@@ -557,6 +557,12 @@
     "desc": "Reveals all team members, items, and moves of the opponent. All active pokemon are identified (Ghost types are not immune to Normal/Fighting).",
     "type": "team"
   },
+  "spin": {
+    "id": "spin",
+    "name": "SPIN",
+    "desc": "This Pokemon gains Rapid Spin as an additional move.",
+    "type": "set"
+  },
   "spooky": {
     "id": "spooky",
     "name": "SPOOKY",
