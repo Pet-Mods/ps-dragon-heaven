@@ -314,6 +314,12 @@
     "desc": "This Pokemon uses Hail on switch-in.",
     "type": "set"
   },
+  "haze": {
+    "id": "haze",
+    "name": "HAZE",
+    "desc": "This Pokemon uses Haze on switch-in.",
+    "type": "set"
+  },
   "heal": {
     "id": "heal",
     "name": "HEAL",
@@ -337,6 +343,12 @@
     "name": "IRON",
     "desc": "All Pokemon gain a Quark Drive boost that can stack with Quark Drive. Steel types: immune to indirect damage, use Defense when attacking if higher than Attack.",
     "type": "team"
+  },
+  "larp": {
+    "id": "larp",
+    "name": "LARP",
+    "desc": "Once per switch-in, after being hit by an attack, this Pokemon copies the foe's used move at 50% power.",
+    "type": "set"
   },
   "latios": {
     "id": "latios",
@@ -562,6 +574,7 @@
     "name": "SPIN",
     "desc": "This Pokemon gains Rapid Spin as an additional move.",
     "type": "set"
+    "behavior": "move"
   },
   "spooky": {
     "id": "spooky",
