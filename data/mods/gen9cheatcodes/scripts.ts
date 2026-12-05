@@ -32,6 +32,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'volt': 'teravolt', 
 }
 const BONUS_MOVE_CODES: { [k: string]: string } = {
+	'cowboy': 'milkdrink',
 	'eggs': 'softboiled',
 	'fest': 'celebrate',
 	'king': 'kingsshield',
@@ -41,7 +42,7 @@ const BONUS_MOVE_CODES: { [k: string]: string } = {
 	'spin': 'rapidspin',
 	'rest': 'rest', 
 	'trek': 'trailblaze',
-	'vine': 'vinewhip', // 2nd effect not coded || Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.
+	'vine': 'vinewhip', // 2nd effect  coded but check it || Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.
 }
 const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 	'apples': {
