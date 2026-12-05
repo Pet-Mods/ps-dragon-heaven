@@ -34,6 +34,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 const BONUS_MOVE_CODES: { [k: string]: string } = {
 	'cowboy': 'milkdrink',
 	'eggs': 'softboiled',
+	'fat': 'heavyslam',
 	'fest': 'celebrate',
 	'king': 'kingsshield',
 	'paid': 'makeitrain',
