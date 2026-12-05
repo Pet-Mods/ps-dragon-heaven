@@ -25,9 +25,12 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'gatr': 'sheerforce',
 	'gold': 'goodasgold',
 	'lets': 'levitate',
+	'martyr': 'supremeoverlord',
 	'monk': 'gorillatactics',
+	'pawn': 'revivalblessing', // Semi Coded: 2nd effect not coded yet || This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.
 	'spin': 'spin',
 	'ski': 'slushrush',
+	'vine': 'vinewhip', // 2nd effect not coded || Adds Vine Whip as an extra move. Doubles the BP of Vine Whip and, if SpA > Atk, makes it special instead of physical.
 	'volt': 'teravolt', 
 }
 const BONUS_MOVE_CODES: { [k: string]: string } = {
