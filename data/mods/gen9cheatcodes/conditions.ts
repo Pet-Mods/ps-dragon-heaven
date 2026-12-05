@@ -367,9 +367,6 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.addVolatile('foresight', pokemon, CheatCodes);
 		},
 	},
-	spin: {
-  		name: "SPIN",
-	},
 	/* spikes: {
 		name: "SPIKES",
 	}, */
@@ -765,6 +762,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				activateCode(this, 'ski', source.side.name, source);
 			}
 		},
+	},
+	spin: {
+  		name: "SPIN",
 	},
 	stab: {
 		name: 'STAB',
