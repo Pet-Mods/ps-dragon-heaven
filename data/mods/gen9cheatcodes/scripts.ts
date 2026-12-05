@@ -24,6 +24,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'fam': 'parentalbond',
 	'gatr': 'sheerforce',
 	'gold': 'goodasgold',
+	'king': 'supremeoverlord',
 	'lets': 'levitate',
 	'martyr': 'supremeoverlord',
 	'monk': 'gorillatactics',
@@ -33,6 +34,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 const BONUS_MOVE_CODES: { [k: string]: string } = {
 	'eggs': 'softboiled',
 	'fest': 'celebrate',
+	'king': 'kingsshield',
 	'paid': 'makeitrain',
 	'pawn': 'revivalblessing', // Semi Coded: 2nd effect not coded yet || This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.
 	'pika': 'volttackle',
