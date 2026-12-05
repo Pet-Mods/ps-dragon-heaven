@@ -26,6 +26,7 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'gold': 'goodasgold',
 	'lets': 'levitate',
 	'monk': 'gorillatactics',
+	'spin': 'spin',
 	'ski': 'slushrush',
 	'volt': 'teravolt', 
 }
