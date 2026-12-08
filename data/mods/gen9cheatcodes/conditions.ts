@@ -596,7 +596,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			disableCode(this, 'set', null, pokemon);
 		},
 	},
-	fat: { // Check once
+	fat: {
 		name: "FAT",
 		onModifyWeightPriority: 1,
 		onModifyWeight(weighthg) {
