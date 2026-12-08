@@ -310,6 +310,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 	},
 	lowest: {
+		name: "LOWEST",
 		onStart(pokemon) {
 			let statName: StatIDExceptHP = 'atk';
 			let worstStat = 8192;
