@@ -401,7 +401,7 @@
   "larp": {
     "id": "larp",
     "name": "LARP",
-    "desc": "Once per switch-in, after being hit by an attack, this Pokemon copies the foe's used move at 50% power.",
+    "desc": "Once per switch-in, after being hit by an attack, this Pokemon copies that attack at 50% power.",
     "type": "set"
   },
   "latios": {
