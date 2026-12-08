@@ -310,7 +310,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 	},
 	lowest: { // Check once
-	onStart(pokemon) {
+		onStart(pokemon) {
 			const worstStat = pokemon.getWorstStat(true, true);
 			this.boost({[worstStat]: 1}, pokemon);
 		},
