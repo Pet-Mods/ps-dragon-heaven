@@ -604,7 +604,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
-			if (move.id === 'heavyslam')	move.type = pokemon.getTypes()[0];
+			if (move.id === 'heavyslam') move.type = pokemon.getTypes()[0];
 		},
 	},
 	fest: {
@@ -915,7 +915,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "VINE",
 		onModifyMovePriority: -1,
 		onModifyMove(move, pokemon, target) { // Not sure if this is the correct way
-			if (move.id === 'vinewhip') move.basePower *= 2;
+			if (move.id !== 'vinewhip') return;
+			move.basePower = 90;
+			if (pokemon.getStat('spa') > pokemon.getStat('atk')) {
+				move.category = 'Special';
+				activateCode(this, 'vine', pokemon.side, pokemon, `making move category special`);
+			}
 			if (pokemon.getStat('spa', false, true) > pokemon.getStat('atk', false, true)) move.category = 'Special';
 		},
 	},
