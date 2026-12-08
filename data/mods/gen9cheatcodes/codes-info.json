@@ -720,7 +720,7 @@
   "swap": {
     "id": "swap",
     "name": "SWAP",
-    "desc": "This Pokemon uses Trick on switch-in if it started the battle with no item.",
+    "desc": "If this Pokemon started the battle with no held Item (considering QUETTA), it will use Trick when switching in.",
     "type": "set"
   },
   "tackle": {
