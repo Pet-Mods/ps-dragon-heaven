@@ -395,7 +395,7 @@
   "king": {
     "id": "king",
     "name": "KING",
-    "desc": "The Pokemon gains King's Shield as additional move and Supreme Overlord as an additional ability.",
+    "desc": "This Pokemon gains King's Shield as additional move and Supreme Overlord as an additional ability.",
     "type": "set"
   },
   "larp": {
