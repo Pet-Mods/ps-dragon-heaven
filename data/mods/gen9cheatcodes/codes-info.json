@@ -46,7 +46,7 @@
   "baby": {
     "id": "baby",
     "name": "BABY",
-    "desc": "If this Pokemon is knocked out, it devolves the Pokemon that knocked it out to its first stage.",
+    "desc": "If this Pokemon is knocked out, the Pokemon that knocked it out reverts to its first stage evolution, if applicable.",
     "type": "set"
   },
   "beat": {
