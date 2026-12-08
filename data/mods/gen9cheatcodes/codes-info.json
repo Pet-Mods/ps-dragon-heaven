@@ -638,7 +638,7 @@
   "sick": {
     "id": "sick",
     "name": "SICK",
-    "desc": "This Pokemon's contact moves get a 20% chance to Poison. If the move can already cause Poison, it gets a 20% chance to upgrade Poison to Toxic.",
+    "desc": "This Pokemon's contact moves have an additional 20% chance to inflict poison. If the move can already cause poison, it instead has a 20% chance to inflict bad poison.",
     "type": "set"
   },
   "silent": {
