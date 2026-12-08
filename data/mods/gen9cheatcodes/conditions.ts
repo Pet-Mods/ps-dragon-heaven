@@ -135,7 +135,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.flags['bullet']) {
 				this.debug('COWBOY boost');
-				return this.chainModify([0x14CD, 0x1000]);
+				return this.chainModify(1.3);
 			}
 		},
 	},
@@ -309,12 +309,21 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			move.selfSwitch = true;
 		},
 	},
-	lowest: { // Check once
+	lowest: {
 		onStart(pokemon) {
-			const worstStat = pokemon.getWorstStat(true, true);
-			this.boost({[worstStat]: 1}, pokemon);
+			let statName: StatIDExceptHP = 'atk';
+			let worstStat = 8192;
+			const stats: StatIDExceptHP[] = ['atk', 'def', 'spa', 'spd', 'spe'];
+			for (const i of stats) {
+				if (source.getStat(i, false, true) < worstStat) {
+					statName = i;
+					worstStat = source.getStat(i, false, true);
+				}
+			},
+			activateCode(this, 'lowest', source.side.name, null, `boosting ${statName}`);
+			this.boost({ [statName]: 1 }, source);
 		},
-	}
+	},
 	neuter: {
 		name: "NEUTER",
 	},
@@ -546,8 +555,6 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
-
-	
 	// Not Coded Yet
 /*	burp: { 
 		name: "BURP",
@@ -576,7 +583,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onBasePowerPriority: 21,
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.flags['contact']) {
-				return this.chainModify([5325, 4096]);
+				return this.chainModify(1.3);
 			}
 		},
 	},
@@ -610,19 +617,19 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	fest: {
 		name: "FEST",
 		},
-	fire: { // Copied from STAR but I think that code doesnt work as intended || "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
+	fire: { 
 		name: "FIRE",
-		onModifyMove(move, pokemon, target) {
+		/*onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fire';
 			};
 		},
 		onBasePower(bp, source, target, move) {
 			if (move.id === source.getMoveSlot(0)?.id) {
-				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
+				activateCode(this, 'fire', source.side.name, source, `new BP: ${bp * 1.2}`);
 				return bp * 1.2;
 			};
-		},
+		},*/
 	},
 	fish: {
 		name: "FISH",
@@ -835,8 +842,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
-	star: { // Check if this works correctly, the primary type should change right? "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
-		name: "STAR", // I dont remember how to use setType
+	star: {
+		name: "STAR", 
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fairy';
