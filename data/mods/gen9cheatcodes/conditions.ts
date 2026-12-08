@@ -300,7 +300,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				return this.chainModify(1.2);
 			}
 		},
-	}
+	},
 	lmfao: {
 		name: "LMFAO",
 		onModifyMove(move, pokemon, target) {
