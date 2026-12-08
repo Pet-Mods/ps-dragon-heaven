@@ -389,7 +389,7 @@
   "juke": {
     "id": "juke",
     "name": "JUKE",
-    "desc": "Once per battle, upon switching in, this Pokemon takes no damage until the start of the next turn.",
+    "desc": "Once per battle, upon switching in, this Pokemon takes no direct damage until the start of the next turn.",
     "type": "set"
   },
   "king": {
