@@ -52,7 +52,7 @@
   "beat": {
     "id": "beat",
     "name": "BEAT",
-    "desc": "This Pokemon's damaging moves are powered up by x1.3 every even-numbered turn.",
+    "desc": "This Pokemon's gains a 1.3x damage boost every even-numbered turn.",
     "type": "set"
   },
   "bees": {
