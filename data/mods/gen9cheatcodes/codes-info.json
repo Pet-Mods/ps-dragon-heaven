@@ -90,7 +90,7 @@
   "buns": {
     "id": "buns",
     "name": "BUNS",
-    "desc": "When this Pokemon misses a move, it raises its highest attacking stat and accuracy increase by 1.",
+    "desc": "When this Pokemon misses a move, its highest attacking stat and accuracy increase by 1 each.",
     "type": "set"
   },
   "burn": {
