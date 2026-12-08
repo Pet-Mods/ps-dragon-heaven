@@ -558,7 +558,7 @@
   "pulp": {
     "id": "pulp",
     "name": "PULP",
-    "desc": "Activates held Berry's effect (without consuming it) on landing a contact move successfuly. Activates once on multi-hit attacks.",
+    "desc": "If this Pokemon is holding a Berry, after landing an attack successfully, once per attack, the Berry's effects will occur (without consuming the Berry).",
     "type": "set"
   },
   "qa": {
