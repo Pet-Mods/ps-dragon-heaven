@@ -50,6 +50,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	apples: {
 		name: "APPLES",
 	},
+	arctic: { // TODO: Effect not coded yet
+		name: "ARCTIC",
+	},
 	aurora: {
 		name: "AURORA",
 		onResidual(target, source, effect) {
@@ -107,6 +110,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.actions.useMove(move, pokemon);
 		},
 	},
+	chroma: { // TODO: Effect not coded yet
+		name: "CHROMA",
+	},
 	climax: {
 		name: "CLIMAX",
 		onStart(pokemon) {
@@ -116,6 +122,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			disableCode(this, 'team', pokemon.side);
 		}
 	},
+  cobras: { // TODO: Effect not coded yet
+		name: "COBRAS",
+  },
 	coffee: {
 		name: "COFFEE",
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
@@ -135,6 +144,19 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (boost.spe && boost.spe < 0) {
 				activateCode(this, 'coffee', target.side.name);
 				delete boost.spe;
+			}
+		},
+	},
+	coven: { // TODO: Effect not coded yet
+		name: "COVEN",
+	},
+	cowboy: {
+		name: "COWBOY",
+		onBasePowerPriority: 23,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['bullet']) {
+				this.debug('COWBOY boost');
+				return this.chainModify(1.3);
 			}
 		},
 	},
@@ -207,6 +229,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.boost({ [statName]: 1 }, source);
 		},
 	},
+	god: { // TODO: Effect not coded yet
+		name: "GOD",
+	},
 	gofish: {
 		name: "GOFISH",
 		onModifyAtk(relayVar, source, target, move) {
@@ -222,11 +247,17 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (source.m.codeEffects['gofish']) return this.chainModify(source.m.codeEffects['gofish']);
 		},
 	},
+	groovy: { // TODO: Effect not coded yet
+		name: "GROOVY",
+	},
 	i: {
 		name: "I",
 		onStart(pokemon) {
 			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
 		},
+	},
+	inject: { // TODO: Effect not coded yet
+		name: "INJECT",
 	},
 	iron: {
 		name: "IRON",
@@ -283,6 +314,28 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	latios: {
+		name: "LATIOS",
+		onModifyAtkPriority: 5,
+		onModifyAtk(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+		onModifySpAPriority: 5,
+		onModifySpA(atk, attacker, defender, move) {
+			if (move.type === 'Dragon' || move.type === 'Psychic') {
+				this.debug('LATIOS boost');
+				return this.chainModify(1.2);
+			}
+		},
+		onStart(pokemon) {
+			if (this.turn !== 0) return;
+			pokemon.m.innates.push('levitate');
+			pokemon.addVolatile('ability: Levitate');
+		},
+	},
 	lmfao: {
 		name: "LMFAO",
 		onModifyMove(move, pokemon, target) {
@@ -290,6 +343,31 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			activateCode(this, 'lmfao', pokemon.side.name);
 			move.selfSwitch = true;
 		},
+	},
+	lowest: {
+		name: "LOWEST",
+		onStart(pokemon) {
+			let statName: StatIDExceptHP = 'atk';
+			let worstStat = 8192;
+			const stats: StatIDExceptHP[] = ['atk', 'def', 'spa', 'spd', 'spe'];
+			for (const i of stats) {
+				if (source.getStat(i, false, true) < worstStat) {
+					statName = i;
+					worstStat = source.getStat(i, false, true);
+				}
+			},
+			activateCode(this, 'lowest', source.side.name, null, `boosting ${statName}`);
+			this.boost({ [statName]: 1 }, source);
+		},
+	},
+	martyr: { // TODO: Effect not coded yet
+		name: "MARTYR",
+	},
+	misty: { // TODO: Effect not coded yet
+		name: "MISTY",
+	},
+	muscle: { // TODO: Effect not coded yet
+		name: "MUSCLE",
 	},
 	neuter: {
 		name: "NEUTER",
@@ -321,6 +399,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		name: "QUETTA",
 		// implemented in the scripts
 	},
+	quip: {
+		name: "QUIP",
+		onStart(pokemon) {
+			this.actions.useMove('taunt', pokemon);
+		},
+	},
 	return: {
 		name: "RETURN",
 		onStart(pokemon) {
@@ -342,6 +426,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.removeVolatile('magiccoat');
 		},
 	},
+	scamp: { // TODO: Effect not coded yet
+		name: "SCAMP",
+	},
 	screen: {
 		name: "SCREEN",
 		onStart(pokemon) {
@@ -357,6 +444,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				pokemon.side.addSideCondition(cond, "debug", CheatCodes);
 			};
 		},
+	},
+	shift: { // TODO: Effect not coded yet
+		name: "SHIFT",
 	},
 	shower: {
 		name: "SHOWER",
@@ -378,6 +468,12 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				return this.chainModify(0.75);
 			}
 		},
+	},
+	stone: { // TODO: Effect not coded yet
+		name: "STONE",
+	},
+	suivez: { // TODO: Effect not coded yet
+		name: "SUIVEZ",
 	},
 	sunny: {
 		name: "SUNNY",
@@ -413,6 +509,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			return true;
 		},
 	},
+	ubers: { // TODO: Effect not coded yet
+		name: "UBERS",
+	},
 	victor: {
 		name: "VICTOR",
 		onStart(pokemon) {
@@ -437,6 +536,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onSourceModifyAccuracy(accuracy) {
 			if (typeof accuracy === 'number') return accuracy * 1.1;
 		},
+	},
+	voodoo: { // TODO: Effect not coded yet
+		name: "VOODOO",
 	},
 	walker: {
 		name: "WALKER",
@@ -517,10 +619,18 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
-	// Not Coded Yet
-/*	burp: { 
+	baby: { // TODO: Effect not coded yet
+		name: "BABY",
+	},
+	beat: { // TODO: Effect not coded yet
+		name: "BEAT",
+	},
+	buns: { // TODO: Effect not coded yet
+		name: "BUNS",
+	},
+	burp: { // TODO: Effect not coded yet
 		name: "BURP",
-	},*/
+	},
 	burn: {
 		name: "BURN",
 		effectType: 'Condition',
@@ -540,14 +650,35 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.damage(target.maxhp / 16, target, source, this.effect);
 		},
 	},
+	claw: {
+		name: "CLAW",
+		onBasePowerPriority: 21,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move.flags['contact']) {
+				return this.chainModify(1.3);
+			}
+		},
+	},
+	coal: { // TODO: Effect not coded yet
+		name: "COAL",
+	},
 	debt: {
 		name: "DEBT",
+	},
+	dmax: { // TODO: Effect not coded yet
+		name: "DMAX",
 	},
 	eels: {
 		name: "EELS",
 	},
 	eggs: {
 		name: "EGGS",
+	},
+	evil: { // TODO: Effect not coded yet
+		name: "EVIL",
+	},
+	fam: { // TODO: Effect not coded yet
+		name: "FAM",
 	},
 	fast: {
 		name: "FAST",
@@ -556,9 +687,34 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			disableCode(this, 'set', null, pokemon);
 		},
 	},
+	fat: {
+		name: "FAT",
+		onModifyWeightPriority: 1,
+		onModifyWeight(weighthg) {
+			return weighthg * 4;
+		},
+		onModifyTypePriority: -1,
+		onModifyType(move, pokemon) {
+			if (move.id === 'heavyslam') move.type = pokemon.getTypes()[0];
+		},
+	},
 	fest: {
 		name: "FEST",
 		},
+	fire: {
+		name: "FIRE",
+		onModifyMove(move, pokemon, target) {
+			if (move.id === pokemon.getMoveSlot(0)?.id) {
+				move.type = 'Fire';
+			};
+		},
+		onBasePower(bp, source, target, move) {
+			if (move.id === source.getMoveSlot(0)?.id) {
+				activateCode(this, 'fire', source.side.name, source, `new BP: ${bp * 1.2}`);
+				return bp * 1.2;
+			};
+		},
+	},
 	fish: {
 		name: "FISH",
 	},
@@ -610,17 +766,35 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.actions.useMove('Hail', pokemon);
 		},
 	},
+	haze: {
+		name: "HAZE",
+		onStart(pokemon) {
+			this.actions.useMove('haze', pokemon);
+		},
+	},
 	heal: {
 		name: "HEAL",
 		onStart(pokemon) {
 			this.actions.useMove('healbell', pokemon);
 		},
 	},
+	juke: { // TODO: Effect not coded yet
+		name: "JUKE",
+	},
+	king: { // TODO: Effect not coded yet
+		name: "KING",
+	},
+	larp: { // TODO: Effect not coded yet
+		name: "LARP",
+	},
 	lazy: {
 		name: "LAZY",
 		onFoeTrapPokemon(pokemon) {
 			if (pokemon.volatiles['yawn']) pokemon.tryTrap(true);
 		},
+	},
+	less: { // TODO: Effect not coded yet
+		name: "LESS",
 	},
 	lets: {
 		name: "LETS",
@@ -705,8 +879,17 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	paid: {
 		name: "PAID",
 	},
+	pawn: { // TODO: Effect not coded yet
+		name: "PAWN",
+	},
 	pika: {
 		name: "PIKA",
+	},
+	pulp: { // TODO: Effect not coded yet
+		name: "PULP",
+	},
+	qa: { // TODO: Effect not coded yet
+		name: "QA",
 	},
 	rest: {
 		name: "REST",
@@ -732,6 +915,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	sick: { // TODO: Effect not coded yet
+		name: "SICK",
+	},
 	sips: {
 		name: "SIPS",
 		onTryHit(target, source, move) {
@@ -751,6 +937,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				activateCode(this, 'ski', source.side.name, source);
 			}
 		},
+	},
+	spin: {
+  		name: "SPIN",
 	},
 	stab: {
 		name: 'STAB',
@@ -774,6 +963,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				return bp * 1.2;
 			};
 		},
+	},
+	swap: { // TODO: Effect not coded yet
+		name: "SWAP",
 	},
 	tear: {
 		name: "TEAR",
@@ -837,6 +1029,19 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
+	vine: {
+		name: "VINE",
+		onModifyMovePriority: -1,
+		onModifyMove(move, pokemon, target) { // Not sure if this is the correct way
+			if (move.id !== 'vinewhip') return;
+			move.basePower = 90;
+			if (pokemon.getStat('spa') > pokemon.getStat('atk')) {
+				move.category = 'Special';
+				activateCode(this, 'vine', pokemon.side, pokemon, `making move category special`);
+			}
+			if (pokemon.getStat('spa', false, true) > pokemon.getStat('atk', false, true)) move.category = 'Special';
+		},
+	},
 	volt: {
 		name: "VOLT",
 		onBasePower(basePower, attacker, defender, move) {
@@ -881,6 +1086,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				move.category = 'Special';
 			}
 		}
+	},
+	wimp: { // TODO: Effect not coded yet
+		name: "WIMP",
 	},
 	wind: {
 		name: "WIND",
