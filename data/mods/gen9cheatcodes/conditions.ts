@@ -107,6 +107,15 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.actions.useMove(move, pokemon);
 		},
 	},
+	climax: {
+		name: "CLIMAX",
+		onStart(pokemon) {
+			if (pokemon.side.pokemonLeft > 1) return;
+			this.boost({ atk: 1, spa: 1, spe: 1 });
+			activateCode(this, 'climax', pokemon.side.name, null, `boosting ${pokemon.name}`);
+			disableCode(this, 'team', pokemon.side);
+		}
+	},
 	coffee: {
 		name: "COFFEE",
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
@@ -216,7 +225,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	i: {
 		name: "I",
 		onStart(pokemon) {
-			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }, pokemon, pokemon, CheatCodes, undefined, true);
+			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
 		},
 	},
 	iron: {
@@ -361,20 +370,21 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.addVolatile('foresight', pokemon, CheatCodes);
 		},
 	},
-	/* spikes: {
-		name: "SPIKES",
-	}, */
 	spooky: {
 		name: "SPOOKY",
-		onStart(pokemon) {
-			this.add('-start', pokemon, 'typechange', pokemon.getTypes(true, true).join('/'),
-				'[silent]', '[from] format: Cheat Codes');
-		},
 		onSourceModifyDamage(relayVar, source, target, move) {
 			if (move.type === 'Dark' || move.type === 'Ghost') {
 				activateCode(this, 'spooky', target.side.name);
 				return this.chainModify(0.75);
 			}
+		},
+	},
+	sunny: {
+		name: "SUNNY",
+		onStart(pokemon) {
+			pokemon.m.innates.push('drought');
+			pokemon.addVolatile('ability: Drought');
+			disableCode(this, 'team', pokemon.side);
 		},
 	},
 	survey: {
