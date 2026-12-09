@@ -113,12 +113,18 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	chroma: { // TODO: Effect not coded yet
 		name: "CHROMA",
 	},
-	climax: { // TODO: Effect not coded yet
+	climax: {
 		name: "CLIMAX",
+		onStart(pokemon) {
+			if (pokemon.side.pokemonLeft > 1) return;
+			this.boost({ atk: 1, spa: 1, spe: 1 });
+			activateCode(this, 'climax', pokemon.side.name, null, `boosting ${pokemon.name}`);
+			disableCode(this, 'team', pokemon.side);
+		}
 	},
-	cobras: { // TODO: Effect not coded yet
+  cobras: { // TODO: Effect not coded yet
 		name: "COBRAS",
-	},
+  },
 	coffee: {
 		name: "COFFEE",
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
@@ -247,7 +253,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	i: {
 		name: "I",
 		onStart(pokemon) {
-			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }, pokemon, pokemon, CheatCodes, undefined, true);
+			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
 		},
 	},
 	inject: { // TODO: Effect not coded yet
@@ -449,15 +455,8 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.addVolatile('foresight', pokemon, CheatCodes);
 		},
 	},
-	/* spikes: {
-		name: "SPIKES",
-	}, */
 	spooky: {
 		name: "SPOOKY",
-		onStart(pokemon) {
-			this.add('-start', pokemon, 'typechange', pokemon.getTypes(true, true).join('/'),
-				'[silent]', '[from] format: Cheat Codes');
-		},
 		onSourceModifyDamage(relayVar, source, target, move) {
 			if (move.type === 'Dark' || move.type === 'Ghost') {
 				activateCode(this, 'spooky', target.side.name);
@@ -471,8 +470,13 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	suivez: { // TODO: Effect not coded yet
 		name: "SUIVEZ",
 	},
-	sunny: { // TODO: Effect not coded yet
+	sunny: {
 		name: "SUNNY",
+		onStart(pokemon) {
+			pokemon.m.innates.push('drought');
+			pokemon.addVolatile('ability: Drought');
+			disableCode(this, 'team', pokemon.side);
+		},
 	},
 	survey: {
 		name: "SURVEY",

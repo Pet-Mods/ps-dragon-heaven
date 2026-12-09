@@ -553,7 +553,7 @@
     "desc": "This team gains a Mega Pyroar. Each Pokemon on this team that is of the majority gender, or is Pyroar, gains a damage bonus equal to 10% times the number of Pokemon of that gender, plus 10%.",
     "type": "team",
     "behavior": "pokemon",
-    "effectDetails": "<b>Adds this Pokemon to the team:</b><br />Pyroar-Midga (Pyroar-Mega) (N)<br />Item: Charcoal<br />Ability: Fire Mane<br />Nature: Naive<br />Level: 100<br />EVs: 128 Atk / 128 SpA / 252 Spe<br />Moves: Fire Lash, Fire Blast, Hyper Voice, Work Up"
+    "effectDetails": "<b>Adds this Pokemon to the team:</b><br />Pyroar-Midga (Pyroar-Mega)<br />Item: Charcoal<br />Ability: Fire Mane<br />Nature: Naive<br />Level: 100<br />EVs: 128 Atk / 128 SpA / 252 Spe<br />Moves: Fire Lash, Fire Blast, Hyper Voice, Work Up"
   },
   "pulp": {
     "id": "pulp",
@@ -691,12 +691,6 @@
     "name": "STAR",
     "desc": "This Pokemon's primary type is replaced with Fairy. Its first move becomes Fairy type and its BP is boosted by 1.2x.",
     "type": "set"
-  },
-  "stone": {
-    "id": "stone",
-    "name": "STONE",
-    "desc": "Pokemon on this team with a BST of 450 or less can Mega Evolve using any Mega Stone legal in Mix and Mega.",
-    "type": "team",
   },
   "suivez": {
     "id": "suivez",
