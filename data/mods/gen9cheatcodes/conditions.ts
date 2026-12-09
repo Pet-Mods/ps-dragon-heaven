@@ -314,7 +314,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
-	latios: { // TODO CODE SECOND EFFECT: the first Pokemon you send out in battle gains the Levitate ability. 
+	latios: {
 		name: "LATIOS",
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, attacker, defender, move) {
@@ -329,6 +329,11 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				this.debug('LATIOS boost');
 				return this.chainModify(1.2);
 			}
+		},
+		onStart(pokemon) {
+			pokemon.m.innates.push('levitate');
+			pokemon.addVolatile('ability: Levitate');
+			disableCode(this, 'team', pokemon.side);
 		},
 	},
 	lmfao: {
@@ -696,19 +701,19 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	fest: {
 		name: "FEST",
 		},
-	fire: { // TODO: Effect Not Coded yet
+	fire: {
 		name: "FIRE",
-		/*onModifyMove(move, pokemon, target) {
+		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fire';
 			};
 		},
 		onBasePower(bp, source, target, move) {
 			if (move.id === source.getMoveSlot(0)?.id) {
-				activateCode(this, 'fire', source.side.name, source, `new BP: ${bp * 1.2}`);
+				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
 				return bp * 1.2;
 			};
-		},*/
+		},
 	},
 	fish: {
 		name: "FISH",
@@ -946,7 +951,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 	},
 	star: {
-		name: "STAR", 
+		name: "STAR",
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fairy';
