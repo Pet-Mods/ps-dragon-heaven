@@ -710,7 +710,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onBasePower(bp, source, target, move) {
 			if (move.id === source.getMoveSlot(0)?.id) {
-				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
+				activateCode(this, 'fire', source.side.name, source, `new BP: ${bp * 1.2}`);
 				return bp * 1.2;
 			};
 		},
