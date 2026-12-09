@@ -331,9 +331,9 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 		onStart(pokemon) {
+			if (this.turn !== 0) return;
 			pokemon.m.innates.push('levitate');
 			pokemon.addVolatile('ability: Levitate');
-			disableCode(this, 'team', pokemon.side);
 		},
 	},
 	lmfao: {
