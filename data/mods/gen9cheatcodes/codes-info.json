@@ -529,7 +529,7 @@
     "id": "pawn",
     "name": "PAWN",
     "desc": "This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.",
-    "type": "set"
+    "type": "set",
     "behavior": "move"
   },
   "petmod": {
@@ -671,7 +671,7 @@
     "id": "spin",
     "name": "SPIN",
     "desc": "This Pokemon gains Rapid Spin as an additional move.",
-    "type": "set"
+    "type": "set",
     "behavior": "move"
   },
   "spooky": {
