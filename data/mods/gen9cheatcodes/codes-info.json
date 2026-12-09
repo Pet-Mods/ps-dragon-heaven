@@ -453,13 +453,6 @@
     "desc": "This Pokemon gains +2 Crit ratio, and has its moves' secondary effect chances doubled.",
     "type": "set"
   },
-  "martyr": {
-    "id": "martyr",
-    "name": "MARTYR",
-    "desc": "The entire team gains the ability Supreme Overlord.",
-    "type": "team",
-    "behavior": "ability"
-  },
   "mega": {
     "id": "mega",
     "name": "MEGA",
