@@ -1,12 +1,12 @@
-import { activateCode, disableCode, CheatCodes } from "./scripts";
+import * as Codes from "./scripts";
 import { Utils } from '../../../lib';
 
 export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDataTable = {
-	// team codes. KEEP THIS ALPHABETIZED
+	// #region TEAM CODES
 	aaaaaa: {
 		name: "AAAAAA",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
-			activateCode(this, 'aaaaaa', pokemon.side.name);
 			if (move.flags['sound']) move.willCrit = true;
 		},
 	},
@@ -15,24 +15,24 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, source, target, move) {
 			const boostTypes = source.getTypes();
-			if (boostTypes.includes(move.type) && source.hp <= source.maxhp / 3) {
-				activateCode(this, 'ablaze', source.side.name);
+			if (boostTypes.includes(move?.type) && source.hp <= source.maxhp / 3) {
+				Codes.activate(this, 'ablaze', source.side.name);
 				return this.chainModify(1.5);
 			}
 		},
 		onModifySpAPriority: 5,
 		onModifySpA(atk, source, target, move) {
 			const boostTypes = source.getTypes();
-			if (boostTypes.includes(move.type) && source.hp <= source.maxhp / 3) {
-				activateCode(this, 'ablaze', source.side.name);
+			if (boostTypes.includes(move?.type) && source.hp <= source.maxhp / 3) {
+				Codes.activate(this, 'ablaze', source.side.name);
 				return this.chainModify(1.5);
 			}
 		},
 	},
 	absent: {
 		name: "ABSENT",
+		noCopy: true,
 		onTryBoost(boost, target, source, effect) {
-			if (source && target === source) return;
 			let activated = false;
 			let i: BoostID;
 			for (i in boost) {
@@ -42,19 +42,29 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				}
 			}
 			if (activated) {
-				activateCode(this, 'absent', target.side.name);
-				this.add("-fail", target, "unboost", "[from] ability: Clear Body", `[of] ${target}`, '[silent]');
+				this.add("-fail", target, "unboost", "[from] code: ABSENT", `[of] ${target}`, '[silent]');
 			};
 		},
 	},
 	apples: {
 		name: "APPLES",
+		noCopy: true,
 	},
-	arctic: { // TODO: Effect not coded yet
+	arctic: {
 		name: "ARCTIC",
+		noCopy: true,
+		onSourceEffectiveness(typeMod, target, type, move) {
+			if (typeMod !== 0) return;
+			return typeMod = 2;
+		},
+		onSourceModifyDamage(dmg, source, target, move) {
+			if (!target.hasAbility('Snow Warning')) return;
+			return this.chainModify([2744, 4096]);
+		},
 	},
 	aurora: {
 		name: "AURORA",
+		noCopy: true,
 		onResidual(target, source, effect) {
 			let count;
 			if (!count || count > 4) count = 0;
@@ -65,33 +75,34 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				4: 'sandstorm',
 			};
 			count++;
-			activateCode(this, 'aurora', target.side.name, null, `Setting to ${weathers[count]}`);
-			this.field.setWeather(weathers[count], target, CheatCodes);
+			this.field.setWeather(weathers[count], target, Codes.Format);
 		},
 	},
 	bees: {
 		name: "BEES",
+		noCopy: true,
 		onResidual(pokemon) {
 			const move = this.dex.moves.get(this.sample(['Attack Order', 'Heal Order']));
-			activateCode(this, 'bees', pokemon.side.name, null, `using ${move}`);
 			this.actions.useMove(move, pokemon);
 		},
 	},
 	block: {
 		name: "BLOCK",
+		noCopy: true,
 		onFoeTryMove(source, target, move) {
 			if (target.isAlly(source) || !move.selfSwitch) return;
-			activateCode(this, 'block', target.side.name);
 			this.add('cant', target, 'code: BLOCK', move, `[of] ${target}`);
 			return false;
 		},
 	},
 	bootie: {
 		name: "BOOTIE",
+		noCopy: true,
 		// hardcoded in each hazard
 	},
 	bounty: {
 		name: "BOUNTY",
+		noCopy: true,
 		onSourceAfterFaint(length, target, source, effect) {
 			if (effect?.effectType === 'Move') {
 				const bestStat = source.getBestStat(true, true);
@@ -101,36 +112,51 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	bugsy: {
 		name: "BUGSY",
+		noCopy: true,
 	},
 	chaos: {
 		name: "CHAOS",
+		noCopy: true,
+		onResidualPriority: 5,
+		onResidualSubOrder: 2,
 		onResidual(pokemon) {
-			const move = this.dex.moves.get('Metronome');
-			activateCode(this, 'chaos', pokemon.side.name, null, `using ${move}`);
-			this.actions.useMove(move, pokemon);
+			this.actions.useMove('Metronome', pokemon);
 		},
 	},
-	chroma: { // TODO: Effect not coded yet
+	chroma: {
 		name: "CHROMA",
+		noCopy: true,
+		onModifyAtk(relayVar, source, target, move) {
+			if (source.m.codeEffects['chroma']) return this.chainModify(source.m.codeEffects['chroma']);
+		},
+		onModifyDef(relayVar, source, target, move) {
+			if (source.m.codeEffects['chroma']) return this.chainModify(source.m.codeEffects['chroma']);
+		},
+		onModifySpA(relayVar, source, target, move) {
+			if (source.m.codeEffects['chroma']) return this.chainModify(source.m.codeEffects['chroma']);
+		},
+		onModifySpD(relayVar, source, target, move) {
+			if (source.m.codeEffects['chroma']) return this.chainModify(source.m.codeEffects['chroma']);
+		},
 	},
 	climax: {
 		name: "CLIMAX",
+		noCopy: true,
 		onStart(pokemon) {
 			if (pokemon.side.pokemonLeft > 1) return;
 			this.boost({ atk: 1, spa: 1, spe: 1 });
-			activateCode(this, 'climax', pokemon.side.name, null, `boosting ${pokemon.name}`);
-			disableCode(this, 'team', pokemon.side);
+			Codes.disable(this, 'team', pokemon.side);
 		}
 	},
-  cobras: { // TODO: Effect not coded yet
+	cobras: {
 		name: "COBRAS",
-  },
+		noCopy: true,
+	},
 	coffee: {
 		name: "COFFEE",
+		noCopy: true,
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
-			if (status.id !== 'mustrecharge') return;
-			activateCode(this, 'coffee', source.side.name);
-			return false;
+			if (status.id === 'mustrecharge') return false;
 		},
 		onModifyDamage(dmg, source, target, move) {
 			if (
@@ -142,39 +168,41 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onTryBoost(boost, target, source, effect) {
 			if (boost.spe && boost.spe < 0) {
-				activateCode(this, 'coffee', target.side.name);
+				Codes.activate(this, 'coffee', target.side.name);
 				delete boost.spe;
 			}
 		},
 	},
-	coven: { // TODO: Effect not coded yet
+	coven: {
 		name: "COVEN",
+		noCopy: true,
 	},
 	cowboy: {
 		name: "COWBOY",
+		noCopy: true,
 		onBasePowerPriority: 23,
-		onBasePower(basePower, attacker, defender, move) {
+		onBasePower(basePower, source, target, move) {
 			if (move.flags['bullet']) {
-				this.debug('COWBOY boost');
+				Codes.activate(this, 'cowboy', source.side.name);
 				return this.chainModify(1.3);
 			}
 		},
 	},
 	crash: {
 		name: "CRASH",
+		noCopy: true,
 		onStart(pokemon) {
 			const foe = pokemon.foes()[0];
-			foe.m.innates.push('slowstart');
+			if (!Codes.tryPush(foe.m.abilities, 'slowstart')) return;
 			// hack to instantly activate
 			foe.addVolatile('slowstart');
 			this.add('-start', foe, 'ability: Slow Start');
-
-			activateCode(this, 'crash', pokemon.side.name, null, `effect applied to ${foe}`);
-			disableCode(this, 'team', pokemon.side);
+			Codes.disable(this, 'team', pokemon.side);
 		},
 	},
 	drake: {
 		name: "DRAKE",
+		noCopy: true,
 		onModifyMovePriority: -5,
 		onModifyMove(move) {
 			if (!move.ignoreImmunity) move.ignoreImmunity = {};
@@ -185,33 +213,39 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	enby: {
 		name: "ENBY",
+		noCopy: true,
 		onModifyDamage(dmg, source, target, move) {
 			if (source.gender === 'N') return this.chainModify(1.5);
 		},
 	},
 	espeon: {
 		name: "ESPEON",
+		noCopy: true,
 	},
 	exequy: {
 		name: "EXEQUY",
+		noCopy: true,
 	},
 	fluffy: {
 		name: "FLUFFY",
+		noCopy: true,
 	},
 	forest: {
 		name: "FOREST",
+		noCopy: true,
 		onHit(target, source, move) {
-			if (move.type === 'Grass' && !target.hasType('Grass') && target.addType('Grass')) {
-				activateCode(this, 'forest', source.side.name, null, `added Grass type to ${target.name}`);
+			if (move?.type === 'Grass' && !target.hasType('Grass') && target.addType('Grass')) {
 				this.add('-start', target, 'typeadd', 'Grass', '[from] move: Forest\'s Curse');
 			}
 		},
 	},
 	four: {
 		name: "FOUR",
+		noCopy: true,
 	},
 	gitgud: {
 		name: "GITGUD",
+		noCopy: true,
 		onSourceAfterFaint(length, target, source, effect) {
 			if (effect?.effectType !== 'Move') return;
 			// copy of getBestStat but rotated for worst
@@ -224,16 +258,17 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 					worstStat = source.getStat(i, false, true);
 				}
 			}
-			activateCode(this, 'gitgud', source.side.name, null, `boosting ${statName}`);
-			this.heal(source.maxhp / 8, source, source, `cheats` as unknown as Effect);
+			this.heal(source.maxhp / 8, source, source, this.effect);
 			this.boost({ [statName]: 1 }, source);
 		},
 	},
-	god: { // TODO: Effect not coded yet
+	god: {
 		name: "GOD",
+		noCopy: true,
 	},
 	gofish: {
 		name: "GOFISH",
+		noCopy: true,
 		onModifyAtk(relayVar, source, target, move) {
 			if (source.m.codeEffects['gofish']) return this.chainModify(source.m.codeEffects['gofish']);
 		},
@@ -247,52 +282,79 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (source.m.codeEffects['gofish']) return this.chainModify(source.m.codeEffects['gofish']);
 		},
 	},
-	groovy: { // TODO: Effect not coded yet
+	groovy: {
 		name: "GROOVY",
+		noCopy: true,
+		onResidual(pokemon) {
+			if (this.turn % 3 !== 0) return;
+			const dances = ['aquastep', 'clangoroussoul', 'dragondance',
+				'featherdance', 'fierydance', 'petaldance', 'quiverdance',
+				'revelationdance', 'swordsdance', 'teeterdance', 'victorydance'];
+			this.add('-activate', pokemon, 'GROOVY');
+			const foe = pokemon.foes()[0];
+			if (foe) {
+				const order = pokemon.getActionSpeed() >= foe.getActionSpeed() ?
+					[pokemon, foe] : [foe, pokemon];
+				for (const p of order) {
+					this.actions.useMove(this.sample(dances), p);
+				}
+			} else {
+				this.actions.useMove(this.sample(dances), pokemon);
+			}
+		},
 	},
 	i: {
 		name: "I",
+		noCopy: true,
 		onStart(pokemon) {
 			this.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
 		},
 	},
-	inject: { // TODO: Effect not coded yet
+	inject: {
 		name: "INJECT",
+		noCopy: true,
+		onStart(pokemon) {
+			if (pokemon.side.pokemonLeft > 1) return pokemon.removeVolatile('inject');
+			const code = this.sample(pokemon.side.pokemon.map(p => p.m.codes['set']).filter(c => !!c));
+			Codes.activate(this, 'inject', pokemon.side.name, `adding effect of ${code}`);
+			pokemon.addVolatile(code);
+		}
 	},
 	iron: {
 		name: "IRON",
+		noCopy: true,
 		onStart(pokemon) {
-			this.add('-activate', pokemon, 'code: IRON');
+			this.add('-activate', pokemon, 'code: IRON]');
 			this.effectState.bestStat = pokemon.getBestStat(false, true);
 			this.add('-start', pokemon, pokemon.hasAbility('quarkdrive') ? 'IRON' : 'Quark Drive' + this.effectState.bestStat);
 		},
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, pokemon) {
 			if (this.effectState.bestStat !== 'atk' || pokemon.ignoringAbility()) return;
-			this.debug('code: IRON atk boost');
+			this.debug(`[${pokemon.name}: IRON] atk boost`);
 			return this.chainModify([5325, 4096]);
 		},
 		onModifyDefPriority: 6,
 		onModifyDef(def, pokemon) {
 			if (this.effectState.bestStat !== 'def' || pokemon.ignoringAbility()) return;
-			this.debug('code: IRON def boost');
+			this.debug(`[${pokemon.name}: IRON] def boost`);
 			return this.chainModify([5325, 4096]);
 		},
 		onModifySpAPriority: 5,
 		onModifySpA(spa, pokemon) {
 			if (this.effectState.bestStat !== 'spa' || pokemon.ignoringAbility()) return;
-			this.debug('code: IRON spa boost');
+			this.debug(`[${pokemon.name}: IRON] spa boost`);
 			return this.chainModify([5325, 4096]);
 		},
 		onModifySpDPriority: 6,
 		onModifySpD(spd, pokemon) {
 			if (this.effectState.bestStat !== 'spd' || pokemon.ignoringAbility()) return;
-			this.debug('code: IRON spd boost');
+			this.debug(`[${pokemon.name}: IRON] spd boost`);
 			return this.chainModify([5325, 4096]);
 		},
 		onModifySpe(spe, pokemon) {
 			if (this.effectState.bestStat !== 'spe' || pokemon.ignoringAbility()) return;
-			this.debug('code: IRON spe boost');
+			this.debug(`[${pokemon.name}: IRON] spe boost`);
 			return this.chainModify(1.5);
 		},
 		onSwitchOut(pokemon) {
@@ -304,76 +366,92 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		onModifyMove(move, pokemon, target) {
 			if (!(pokemon.getStat('def', true, true) > pokemon.getStat('atk', true, true)) ||
 				!pokemon.hasType('Steel') || move.category !== 'Physical') return;
-			activateCode(this, 'iron', pokemon.side.name, null, `overriding stat to Def`);
+			Codes.activate(this, 'iron', pokemon.side.name, `overriding stat to Def`);
 			move.overrideOffensiveStat = 'def';
 		},
 		onDamage(damage, target, source, effect) {
 			if (effect.effectType !== 'Move' && target.hasType('Steel')) {
-				activateCode(this, 'iron', target.side.name, null, `suppressing indirect damage`);
 				return false;
 			}
 		},
 	},
 	latios: {
 		name: "LATIOS",
+		noCopy: true,
 		onModifyAtkPriority: 5,
-		onModifyAtk(atk, attacker, defender, move) {
-			if (move.type === 'Dragon' || move.type === 'Psychic') {
-				this.debug('LATIOS boost');
+		onModifyAtk(atk, source, target, move) {
+			if (move?.type === 'Dragon' || move?.type === 'Psychic') {
+				Codes.activate(this, 'latios', source.side.name);
 				return this.chainModify(1.2);
 			}
 		},
 		onModifySpAPriority: 5,
-		onModifySpA(atk, attacker, defender, move) {
-			if (move.type === 'Dragon' || move.type === 'Psychic') {
-				this.debug('LATIOS boost');
+		onModifySpA(atk, source, target, move) {
+			if (move?.type === 'Dragon' || move?.type === 'Psychic') {
+				Codes.activate(this, 'latios', source.side.name);
 				return this.chainModify(1.2);
 			}
 		},
 		onStart(pokemon) {
 			if (this.turn !== 0) return;
-			pokemon.m.innates.push('levitate');
-			pokemon.addVolatile('ability: Levitate');
+			if (Codes.tryPush(pokemon.m.abilities, 'levitate')) {
+				pokemon.addVolatile('ability: Levitate');
+			}
 		},
 	},
 	lmfao: {
 		name: "LMFAO",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
 			if (!move.terrain && !move.weather) return;
-			activateCode(this, 'lmfao', pokemon.side.name);
 			move.selfSwitch = true;
 		},
 	},
 	lowest: {
 		name: "LOWEST",
+		noCopy: true,
 		onStart(pokemon) {
 			let statName: StatIDExceptHP = 'atk';
 			let worstStat = 8192;
 			const stats: StatIDExceptHP[] = ['atk', 'def', 'spa', 'spd', 'spe'];
 			for (const i of stats) {
-				if (source.getStat(i, false, true) < worstStat) {
+				if (pokemon.getStat(i, false, true) < worstStat) {
 					statName = i;
-					worstStat = source.getStat(i, false, true);
+					worstStat = pokemon.getStat(i, false, true);
 				}
-			},
-			activateCode(this, 'lowest', source.side.name, null, `boosting ${statName}`);
-			this.boost({ [statName]: 1 }, source);
+			}
+			this.boost({ [statName]: 1 }, pokemon);
 		},
 	},
-	martyr: { // TODO: Effect not coded yet
-		name: "MARTYR",
+	misty: {
+		name: 'MISTY',
+		noCopy: true,
+		onStart(pokemon) {
+			for (const side of [pokemon.side, pokemon.side.foe]) {
+				side.addSideCondition('mist', pokemon, Codes.Format);
+			}
+		},
+		onBasePowerPriority: 6,
+		onBasePower(basePower, attacker, defender, move) {
+			if (move?.type === 'Water' && attacker.side.sideConditions['mist']) {
+				return this.chainModify([4915, 4096]);
+			}
+			if (move?.type === 'Fairy' && this.field.isTerrain('mistyterrain')) {
+				return this.chainModify([4915, 4096]);
+			}
+		},
 	},
-	misty: { // TODO: Effect not coded yet
-		name: "MISTY",
-	},
-	muscle: { // TODO: Effect not coded yet
+	muscle: {
 		name: "MUSCLE",
+		noCopy: true,
 	},
 	neuter: {
 		name: "NEUTER",
+		noCopy: true,
 	},
 	noclip: {
 		name: "NOCLIP",
+		noCopy: true,
 		onModifyMove(move) {
 			move.infiltrates = true;
 		},
@@ -382,42 +460,47 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	papers: {
 		name: "PAPERS",
+		noCopy: true,
 		// hardcoded in Stealth Rock
-	}, 
+	},
 	petmod: {
 		name: "PETMOD",
+		noCopy: true,
 	},
 	pride: {
 		name: "PRIDE",
+		noCopy: true,
 		onModifyDamage(dmg, source, target, move) {
 			if (!source.m.prideBoost) return;
-			activateCode(this, 'pride', source.side.name, null, `boost: ${source.m.prideBoost}`);
 			return this.chainModify(source.m.prideBoost);
 		},
 	},
 	quetta: {
 		name: "QUETTA",
+		noCopy: true,
 		// implemented in the scripts
 	},
 	quip: {
 		name: "QUIP",
+		noCopy: true,
 		onStart(pokemon) {
 			this.actions.useMove('taunt', pokemon);
 		},
 	},
 	return: {
 		name: "RETURN",
+		noCopy: true,
 		onStart(pokemon) {
 			if (pokemon.side.pokemonLeft > 3) return;
-			activateCode(this, 'return', pokemon.side.name);
 			this.actions.useMove('revivalblessing', pokemon);
-			disableCode(this, 'team', pokemon.side);
+			Codes.disable(this, 'team', pokemon.side);
 		},
 	},
 	rubber: {
 		name: "RUBBER",
+		noCopy: true,
 		onTryHit(target, source, move) {
-			if (move.type === 'Electric') return false;
+			if (move?.type === 'Electric') return false;
 		},
 		onStart(pokemon) {
 			pokemon.addVolatile('magiccoat');
@@ -426,65 +509,85 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			pokemon.removeVolatile('magiccoat');
 		},
 	},
-	scamp: { // TODO: Effect not coded yet
+	scamp: {
 		name: "SCAMP",
+		noCopy: true,
 	},
 	screen: {
 		name: "SCREEN",
+		noCopy: true,
 		onStart(pokemon) {
 			let cond;
 			const stat = pokemon.getBestStat(true);
 			if (stat === "def")	cond = "Reflect";
 			if (stat === "spd") cond = 'Light Screen';
 			if (cond) {
-				activateCode(this, 'screen', pokemon.side.name);
 				pokemon.side.removeSideCondition('reflect');
 				pokemon.side.removeSideCondition('lightscreen');
-				// debug is hack to prevent Light Clay from being passed
-				pokemon.side.addSideCondition(cond, "debug", CheatCodes);
+				pokemon.side.addSideCondition(cond, pokemon, Codes.Format);
 			};
 		},
 	},
 	shift: { // TODO: Effect not coded yet
 		name: "SHIFT",
+		noCopy: true,
 	},
 	shower: {
 		name: "SHOWER",
+		noCopy: true,
 	},
 	silent: {
 		name: "SILENT",
+		noCopy: true,
 	},
 	sleuth: {
 		name: "SLEUTH",
+		noCopy: true,
 		onStart(pokemon) {
-			pokemon.addVolatile('foresight', pokemon, CheatCodes);
+			pokemon.addVolatile('foresight', pokemon, Codes.Format);
 		},
 	},
 	spooky: {
 		name: "SPOOKY",
+		noCopy: true,
 		onSourceModifyDamage(relayVar, source, target, move) {
-			if (move.type === 'Dark' || move.type === 'Ghost') {
-				activateCode(this, 'spooky', target.side.name);
+			if (move?.type === 'Dark' || move?.type === 'Ghost') {
+				Codes.activate(this, 'spooky', target.side.name);
 				return this.chainModify(0.75);
 			}
 		},
 	},
-	stone: { // TODO: Effect not coded yet
-		name: "STONE",
-	},
-	suivez: { // TODO: Effect not coded yet
+	suivez: {
 		name: "SUIVEZ",
+		noCopy: true,
+		onStart(pokemon) {
+			if (!pokemon.m.codeEffects['suivez']) pokemon.m.codeEffects['suivez'] = [];
+		},
+		onModifyDamage(dmg, source, target, move) {
+			if (source.m.codeEffects['suivez'].includes(move?.type)) {
+				return this.chainModify(1.2);
+			}
+		},
+		onAfterMoveSecondarySelf(source, target, move) {
+			if (move.flags['sound'] && target !== source && !target.isProtected() && target.hurtThisTurn) {
+				if (Codes.tryPush(source.m.codeEffects['suivez'], move?.type)) {
+					Codes.activate(this, 'suivez', source.side.name, `added ${move?.type} to list`)
+				};
+			}
+		},
 	},
 	sunny: {
 		name: "SUNNY",
+		noCopy: true,
 		onStart(pokemon) {
-			pokemon.m.innates.push('drought');
+			if (!Codes.tryPush(pokemon.m.abilities, 'drought')) return;
 			pokemon.addVolatile('ability: Drought');
-			disableCode(this, 'team', pokemon.side);
+			Codes.disable(this, 'team', pokemon.side);
 		},
 	},
 	survey: {
 		name: "SURVEY",
+		noCopy: true,
 		onStart(pokemon) {
 			const name = Utils.escapeHTML(pokemon.species.name);
 			const item = pokemon.set.item ? this.dex.items.get(pokemon.set.item).name : `No Item${pokemon.m.codes['team'] === 'quetta' ? ' (Removed by QUETTA)' : ''}`;
@@ -497,23 +600,27 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	tackle: {
 		name: "TACKLE",
+		noCopy: true,
 		onAnySwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'tackle', pokemon.side.name);
 			this.actions.useMove('Tackle', pokemon);
 		},
 	},
 	tracks: {
 		name: "TRACKS",
+		noCopy: true,
 		onAnyAccuracy(accuracy, target, source, move) {
 			return true;
 		},
 	},
-	ubers: { // TODO: Effect not coded yet
+	ubers: {
 		name: "UBERS",
+		noCopy: true,
+		// coded in the validator
 	},
 	victor: {
 		name: "VICTOR",
+		noCopy: true,
 		onStart(pokemon) {
 			pokemon.moveSlots.push({
 				id: 'vcreate' as ID,
@@ -537,25 +644,51 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			if (typeof accuracy === 'number') return accuracy * 1.1;
 		},
 	},
-	voodoo: { // TODO: Effect not coded yet
+	voodoo: {
 		name: "VOODOO",
+		noCopy: true,
+		onStart(pokemon) {
+			if (!pokemon.baseMoveSlots.map(m => m.id).includes('curse' as ID)) return;
+			if (pokemon.hasType('Ghost')) return;
+			if (!pokemon.addType('Ghost')) return;
+			this.add('-start', pokemon, 'typeadd', 'Ghost', '[from] code: VOODOO');
+			for (const m of ['hex', 'shadowsneak']) {
+				const move = this.dex.moves.get(m);
+				pokemon.moveSlots.push({
+					move: move.name,
+					id: move.id,
+					pp: 5,
+					maxpp: 5,
+					target: move.target,
+					disabled: false,
+					disabledSource: '',
+					used: false,
+				});
+			}
+		},
 	},
 	walker: {
 		name: "WALKER",
+		noCopy: true,
 	},
 	wizard: {
 		name: "WIZARD",
+		noCopy: true,
 	},
 	zekrom: {
 		name: "ZEKROM",
+		noCopy: true,
 		onStart(pokemon) {
-			pokemon.formeChange('Zekrom', CheatCodes, true);
-			pokemon.baseTypes = pokemon.types = ['Dragon', 'Electric'];
-			disableCode(this, 'team', pokemon.side);
+			pokemon.formeChange('Zekrom', Codes.Format, true);
+			pokemon.baseTypes = ['Dragon', 'Electric'];
+			pokemon.m.moddedTypes = Codes.calculateTypes(pokemon);
+			pokemon.types = pokemon.m.moddedTypes || pokemon.types;
+			Codes.disable(this, 'team', pokemon.side);
 		}
 	},
 	yoink: {
 		name: "YOINK",
+		noCopy: true,
 		onAfterHit(target, source, move) {
 			if (!target || target === source || target.isAlly(source)) return;
 			if (source.item || source.volatiles['gem']) return;
@@ -566,23 +699,24 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				target.item = yourItem.id;
 				return;
 			}
-			activateCode(this, 'yoink', source.side.name, null, `stole ${yourItem.name} from ${target.name}`);
+			Codes.activate(this, 'yoink', source.side.name, `stole ${yourItem.name} from ${target.name}`);
 			this.add('-enditem', target, yourItem, '[silent]', '[from] code: YOINK', `[of] ${source}`);
 			this.add('-item', source, yourItem, '[from] code: YOINK', `[of] ${target}`);
 		},
 	},
 	zigzag: {
 		name: "ZIGZAG",
+		noCopy: true,
 		onBeforeMove(source, target, move) {
 			if (source.newlySwitched || !source.lastMoveUsed) return;
 			if (move.id === source.lastMoveUsed.id) {
 				if (source.m.codeEffects['zigzag'] === 'false') return;
 				source.m.codeEffects['zigzag'] = false;
-				this.debug(`${source.side.name}'s ZIGZAG deactivated`);
+				this.debug(`[${source.name}: ZIGZAG] deactivated`);
 			} else {
 				if (source.m.codeEffects['zigzag'] === 'true') return;
 				source.m.codeEffects['zigzag'] = true;
-				this.debug(`${source.side.name}'s ZIGZAG activated`);
+				this.debug(`[${source.name}: ZIGZAG] activated`);
 			}
 		},
 		onSwitchOut(pokemon) {
@@ -590,27 +724,26 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onModifyDamage(dmg, source, target, move) {
 			if (!source.m.codeEffects['zigzag']) return;
-			activateCode(this, 'zigzag', source.side.name, source);
+			Codes.activate(this, 'zigzag', source.side.name, `attacking boost`);
 			return this.chainModify(1.2);
 		},
 		onSourceModifyDamage(dmg, source, target, move) {
 			if (!source.m.codeEffects['zigzag']) return;
-			activateCode(this, 'zigzag', source.side.name, source);
+			Codes.activate(this, 'zigzag', source.side.name, `defending boost`);
 			return this.chainModify(0.75);
 		},
 	},
-	
-
-	// set codes. KEEP THIS ALPHABETIZED
+	// #region SET CODES
 	alt: {
 		name: "ALT",
+		noCopy: true,
 		effectType: 'Condition',
 		onStart(pokemon) {
-			this.field.addPseudoWeather('Trick Room', pokemon, CheatCodes);
+			this.field.addPseudoWeather('Trick Room', pokemon, Codes.Format);
 		},
 		onResidual(pokemon) {
 			if (pokemon.newlySwitched) return;
-			this.field.addPseudoWeather('Trick Room', pokemon, CheatCodes);
+			this.field.addPseudoWeather('Trick Room', pokemon, Codes.Format);
 		},
 		onSwitchOut(pokemon) {
 			this.field.removePseudoWeather('Trick Room');
@@ -619,39 +752,80 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			this.field.removePseudoWeather('Trick Room');
 		},
 	},
-	baby: { // TODO: Effect not coded yet
+	baby: {
 		name: "BABY",
+		noCopy: true,
+		onBeforeFaint(pokemon, effect) {
+			if (effect.effectType !== 'Move') return;
+			const target = pokemon.foes()[0];
+			if (!target || !target.species.prevo) return;
+			// evo chains max at 3 so we don't really need to loop this
+			const baby =  Dex.species.get(target.species.prevo).prevo;
+			const prevo = baby || target.species.prevo;
+			target.formeChange(prevo, this.effect, true);
+			target.m.moddedTypes = Codes.calculateTypes(target);
+			if (target.m.moddedTypes) target.types = target.m.moddedTypes;
+		},
 	},
-	beat: { // TODO: Effect not coded yet
+	beat: {
 		name: "BEAT",
+		noCopy: true,
+		onModifyDamage(dmg, source, target, move) {
+			if (this.turn % 2 === 1) return;
+			Codes.activate(this, 'beat', source);
+			return this.chainModify([5461, 4096]);
+		},
 	},
-	buns: { // TODO: Effect not coded yet
-		name: "BUNS",
+	buns: {
+		name: 'BUNS',
+		noCopy: true,
+		onModifyMove(move, pokemon) {
+			this.effectState.logStart = this.log.length;
+		},
+		onAfterMove(pokemon, target, move) {
+			const start = this.effectState.logStart;
+			if (start === undefined) return;
+			delete this.effectState.logStart;
+			// there's literally no way to directly read a miss, blunder policy is right in the script
+			const missed = this.log.slice(start).some(line => line.startsWith(`|-miss|${pokemon}|`));
+			if (!missed) return;
+			const stat = pokemon.storedStats.atk >= pokemon.storedStats.spa ? 'atk' : 'spa';
+			const boosts=  { atk: 0, spa: 0, accuracy: 1 };
+			boosts[stat] = 1;
+			this.boost(boosts, pokemon);
+		},
 	},
-	burp: { // TODO: Effect not coded yet
+	burp: {
 		name: "BURP",
+		noCopy: true,
 	},
 	burn: {
 		name: "BURN",
-		effectType: 'Condition',
+		noCopy: true,
 		onAfterMoveSecondarySelf(source, target, move) {
-			if (!move.flags['contact'] || target === source ||
-				target.isProtected() || !target.hurtThisTurn) return;
-			if (target.trySetStatus('brn', source, CheatCodes)) {
-				activateCode(this, 'burn', source.side.name, source);
-			};
+			if (move.flags['contact'] && target !== source && !target.isProtected() && target.hurtThisTurn) {
+				target.trySetStatus('brn', source, Codes.Format)
+			}
+		},
+	},
+	card: {
+		name: "CARD",
+		noCopy: true,
+		onModifyDamage(dmg, source, target, move) {
+			if (source.m.codeEffects['card']) return this.chainModify(source.m.codeEffects['card']);
 		},
 	},
 	chip: {
 		name: "CHIP",
+		noCopy: true,
 		onAfterMoveSecondarySelf(source, target, move) {
 			if (!target.hp || move.category === 'Status' || target.isAlly(source)) return;
-			activateCode(this, 'chip', source.side.name, source);
 			this.damage(target.maxhp / 16, target, source, this.effect);
 		},
 	},
 	claw: {
 		name: "CLAW",
+		noCopy: true,
 		onBasePowerPriority: 21,
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.flags['contact']) {
@@ -659,36 +833,59 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			}
 		},
 	},
-	coal: { // TODO: Effect not coded yet
+	coal: {
 		name: "COAL",
+		noCopy: true,
+		onAfterMoveSecondarySelf(source, target, move) {
+			if (move.flags['contact'] && target !== source && !target.isProtected() && target.hurtThisTurn) {
+				target.addVolatile('tarshot', source, Codes.Format);
+			}
+		},
 	},
 	debt: {
 		name: "DEBT",
+		noCopy: true,
 	},
-	dmax: { // TODO: Effect not coded yet
+	dmax: {
 		name: "DMAX",
+		noCopy: true,
+		onStart(pokemon) {
+			pokemon.addVolatile('dynamax', pokemon, Codes.Format);
+		},
+		onResidual(pokemon) {
+			if (pokemon.activeMoveActions > 1) {
+				pokemon.removeVolatile('dynamax');
+				pokemon.removeVolatile('dmax');
+			}
+		},
 	},
 	eels: {
 		name: "EELS",
+		noCopy: true,
 	},
 	eggs: {
 		name: "EGGS",
+		noCopy: true,
 	},
-	evil: { // TODO: Effect not coded yet
+	evil: {
 		name: "EVIL",
+		noCopy: true,
 	},
-	fam: { // TODO: Effect not coded yet
+	fam: {
 		name: "FAM",
+		noCopy: true,
 	},
 	fast: {
 		name: "FAST",
+		noCopy: true,
 		onStart(pokemon) {
-			this.boost({ spe: 1 }, pokemon, pokemon, CheatCodes, false, true);
-			disableCode(this, 'set', null, pokemon);
+			this.boost({ spe: 1 }, pokemon, pokemon, Codes.Format, false, true);
+			Codes.disable(this, 'set', null, pokemon);
 		},
 	},
 	fat: {
 		name: "FAT",
+		noCopy: true,
 		onModifyWeightPriority: 1,
 		onModifyWeight(weighthg) {
 			return weighthg * 4;
@@ -700,9 +897,11 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	fest: {
 		name: "FEST",
-		},
+		noCopy: true,
+	},
 	fire: {
 		name: "FIRE",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fire';
@@ -710,16 +909,18 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onBasePower(bp, source, target, move) {
 			if (move.id === source.getMoveSlot(0)?.id) {
-				activateCode(this, 'fire', source.side.name, source, `new BP: ${bp * 1.2}`);
+				Codes.activate(this, 'fire', source, `new BP: ${bp * 1.2}`);
 				return bp * 1.2;
 			};
 		},
 	},
 	fish: {
 		name: "FISH",
+		noCopy: true,
 	},
 	fist: {
 		name: "FIST",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
 			if (move.flags['punch']) {
 				delete move.flags['contact'];
@@ -727,28 +928,30 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onBasePower(basePower, attacker, defender, move) {
 			if (move.flags['punch']) {
-				activateCode(this, 'fist', attacker.side.name, attacker, `boosting ${move.name}`);
+				Codes.activate(this, 'fist', attacker);
 				return this.chainModify(1.3);
 			}
 		},
 	},
 	gatr: {
 		name: "GATR",
+		noCopy: true,
 	},
 	gene: {
 		name: "GENE",
+		noCopy: true,
 		onStart(pokemon) {
 			if (pokemon.item) return;
-			activateCode(this, 'gene', pokemon.side.name, pokemon);
-			this.boost({ 'atk': 2 }, pokemon, pokemon, CheatCodes, false, true);
-			pokemon.addVolatile('confusion', null, CheatCodes);
+			this.boost({ 'atk': 2 }, pokemon, pokemon, Codes.Format, false, true);
+			pokemon.addVolatile('confusion', null, Codes.Format);
 		},
 	},
 	go: {
 		name: "GO",
+		noCopy: true,
 		onModifyPriority(priority, source, target, move) {
 			if (move.category === 'Status') return;
-			activateCode(this, 'go', source.side.name, source);
+			Codes.activate(this, 'go', source);
 			return priority + 2;
 		},
 		onAfterMoveSecondarySelf(source, target, move) {
@@ -757,59 +960,88 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	gold: {
 		name: "GOLD",
+		noCopy: true,
 	},
 	hail: {
 		name: "HAIL",
+		noCopy: true,
 		onSwitchIn(pokemon) {
 			if (!pokemon.hp || pokemon.fainted) return;
-			activateCode(this, 'hail', pokemon.side.name, pokemon);
 			this.actions.useMove('Hail', pokemon);
 		},
 	},
 	haze: {
 		name: "HAZE",
+		noCopy: true,
 		onStart(pokemon) {
 			this.actions.useMove('haze', pokemon);
 		},
 	},
 	heal: {
 		name: "HEAL",
+		noCopy: true,
 		onStart(pokemon) {
 			this.actions.useMove('healbell', pokemon);
 		},
 	},
-	juke: { // TODO: Effect not coded yet
+	juke: {
 		name: "JUKE",
+		noCopy: true,
+		onSourceImmunity(type, pokemon) {
+			Codes.disable(this, 'set', null, pokemon);
+			return true;
+		},
 	},
-	king: { // TODO: Effect not coded yet
+	king: {
 		name: "KING",
+		noCopy: true,
 	},
-	larp: { // TODO: Effect not coded yet
+	larp: {
 		name: "LARP",
+		noCopy: true,
+		onDamagingHit(damage, target, source, move) {
+			const noCopy = ['comeuppance', 'counter', 'doomdesire', 'fakeout', 'futuresight', 'lastresort',
+				'metalburst', 'mirrorcoat', 'skydrop', 'suckerpunch', 'thunderclap', 'upperhand'];
+			if (!target.hp || !source.hp || !move ||
+				move.isZOrMaxPowered || noCopy.includes(move.id)) return;
+
+			this.actions.useMove(move, target);
+			target.removeVolatile('larp');
+		},
 	},
 	lazy: {
 		name: "LAZY",
+		noCopy: true,
 		onFoeTrapPokemon(pokemon) {
 			if (pokemon.volatiles['yawn']) pokemon.tryTrap(true);
 		},
 	},
-	less: { // TODO: Effect not coded yet
+	less: {
 		name: "LESS",
+		noCopy: true,
+		onModifyDamage(dmg, source, target, move) {
+			if (source.side.pokemonLeft >= target.side.pokemonLeft) return;
+			Codes.activate(this, 'less', source);
+			return this.chainModify(1.2);
+		},
 	},
 	lets: {
 		name: "LETS",
+		noCopy: true,
 	},
 	life: {
 		name: "LIFE",
+		noCopy: true,
 		onAfterMoveSecondarySelf(pokemon, target, move) {
-			if (!pokemon.hp) return;
+			if (!pokemon.hp || move.category === 'Status') return;
 			const heal = Math.trunc(pokemon.maxhp / 8);
-			activateCode(this, 'life', pokemon.side.name, pokemon, `healing ${heal}`);
+			Codes.activate(this, 'life', pokemon, `healing ${heal}`);
 			this.heal(heal, pokemon, pokemon, this.effect);
 		},
 	},
 	luck: {
 		name: "LUCK",
+		noCopy: true,
 		onModifyCritRatio(critRatio, source, target, move) {
 			return critRatio + 2;
 		},
@@ -827,6 +1059,7 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	mega: {
 		name: "MEGA",
+		noCopy: true,
 		onStart(pokemon) {
 			if (!pokemon.species.otherFormes) return;
 			const megas = pokemon.species.otherFormes
@@ -838,31 +1071,25 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 				megas.find(s => s.forme === 'Mega-Y') ||
 				megas.find(s => s.forme === 'Mega');
 			if (mega) {
-				activateCode(this, 'mega', pokemon.side.name, pokemon, `transforming to ${mega.name}`);
 				pokemon.formeChange(mega.id, this.effect, true);
-				if (pokemon.baseTypes !== pokemon.m.moddedTypes) {
-					this.add('-start', pokemon, 'typechange', pokemon.getTypes(true, true).join('/'),
-						'[silent]', '[from] format: Cheat Codes');
-				}
 			};
 		},
 	},
-	moms: {
-		name: "MOMS",
-	},
 	monk: {
 		name: "MONK",
+		noCopy: true,
 	},
 	nuke: {
 		name: "NUKE",
+		noCopy: true,
 		onBeforeFaint(pokemon, effect) {
-			activateCode(this, 'nuke', pokemon.side.name, pokemon);
-			this.boost({ atk: -12 }, pokemon, pokemon, CheatCodes);
+			pokemon.boosts.atk = -6;
 			this.actions.useMove('explosion', pokemon);
 		},
 	},
 	okay: {
 		name: "OKAY",
+		noCopy: true,
 		onImmunity(type, pokemon) {
 			return false;
 		},
@@ -878,24 +1105,80 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	paid: {
 		name: "PAID",
+		noCopy: true,
 	},
-	pawn: { // TODO: Effect not coded yet
+	pawn: {
 		name: "PAWN",
+		noCopy: true,
+		// effect implemented in moves.ts
 	},
 	pika: {
 		name: "PIKA",
+		noCopy: true,
 	},
-	pulp: { // TODO: Effect not coded yet
+	pulp: {
 		name: "PULP",
+		noCopy: true,
+		onAfterMoveSecondarySelf(source, target, move) {
+			if (!source.hp || !source.item) return;
+			const item = this.dex.items.get(source.item);
+			if (!item.isBerry || !item.onEat) return;
+			item.onEat.call(this, source);
+		},
 	},
-	qa: { // TODO: Effect not coded yet
+	qa: {
 		name: "QA",
+		noCopy: true,
+		onStart(pokemon) {
+			let i = 2;
+			let skip;
+			while (i > 0) {
+				const move = this.dex.moves.get(this.sample(pokemon.m.codeEffects['qa']));
+				if (move.id === skip) continue;
+				pokemon.moveSlots[pokemon.moveSlots.length] = {
+					move: move.name,
+					id: move.id,
+					pp: 1,
+					maxpp: 1,
+					target: move.target,
+					disabled: false,
+					disabledSource: '',
+					used: false,
+				}
+				skip = move.id;
+				i--;
+			}
+		},
+		onResidual(pokemon) {
+			if (!pokemon.hp) return;
+
+			let i = 2;
+			let skip;
+			while (i > 0) {
+				const move = this.dex.moves.get(this.sample(pokemon.m.codeEffects['qa']));
+				if (move.id === skip) continue;
+				pokemon.moveSlots[pokemon.moveSlots.length - i] = {
+					move: move.name,
+					id: move.id,
+					pp: 1,
+					maxpp: 1,
+					target: move.target,
+					disabled: false,
+					disabledSource: '',
+					used: false,
+				}
+				skip = move.id;
+				i--;
+			}
+		},
 	},
 	rest: {
 		name: "REST",
+		noCopy: true,
 	},
 	rise: {
 		name: "RISE",
+		noCopy: true,
 		onSourceAfterFaint(length, target, source, effect) {
 			if (effect?.effectType === 'Move') {
 				const bestStat = source.getBestStat(true, true);
@@ -905,24 +1188,38 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	rock: {
 		name: "ROCK",
+		noCopy: true,
 		onImmunity(type) {
 			if (type === 'sandstorm') return false;
 		},
 		onModifySpD(spd, pokemon) {
 			if (this.field.isWeather('sandstorm')) {
-				activateCode(this, 'rock', pokemon.side.name, pokemon);
+				Codes.activate(this, 'rock', pokemon);
 				return this.chainModify(1.5);
 			}
 		},
 	},
-	sick: { // TODO: Effect not coded yet
+	sick: {
 		name: "SICK",
+		noCopy: true,
+		onModifyMove(move) {
+			if (!move.flags['contact']) return;
+			if (!move.secondaries) move.secondaries = [];
+			const canAlreadyPoison = move.secondaries.some(
+				secondary => secondary.status === 'psn' || secondary.status === 'tox'
+			);
+			move.secondaries.push({
+				chance: 20,
+				status: canAlreadyPoison ? 'tox' : 'psn',
+			});
+			this.debug(`[SICK] secondaries: ${move.secondaries.join(', ')}`)
+		},
 	},
 	sips: {
 		name: "SIPS",
+		noCopy: true,
 		onTryHit(target, source, move) {
-			if (target !== source && move.type === 'Water') {
-				activateCode(this, 'sips', target.side.name, target);
+			if (target !== source && move?.type === 'Water') {
 				this.add('-immune', target, '[from] code: SIPS');
 				return null;
 			}
@@ -930,28 +1227,29 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	ski: {
 		name: "SKI",
+		noCopy: true,
 		onAfterMoveSecondarySelf(source, target, move) {
 			if (!move || move.category === 'Status' || !target ||
 				target === source || target.isAlly(source)) return;
-			if (this.field.setWeather('snowscape', source, CheatCodes)) {
-				activateCode(this, 'ski', source.side.name, source);
-			}
+			this.field.setWeather('snowscape', source, Codes.Format);
 		},
 	},
 	spin: {
   		name: "SPIN",
+  		noCopy: true,
 	},
 	stab: {
 		name: 'STAB',
 		onModifyDamage(dmg, source, target, move) {
-			if (move.forceSTAB || source.hasType(move.type)) {
-				activateCode(this, 'stab', source.side.name, source);
-				return this.chainModify(1.1);
+			if (move.forceSTAB || source.hasType(move?.type)) {
+				Codes.activate(this, 'stab', source);
+				return this.chainModify(1.2);
 			}
 		},
 	},
 	star: {
 		name: "STAR",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
 			if (move.id === pokemon.getMoveSlot(0)?.id) {
 				move.type = 'Fairy';
@@ -959,16 +1257,21 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 		},
 		onBasePower(bp, source, target, move) {
 			if (move.id === source.getMoveSlot(0)?.id) {
-				activateCode(this, 'star', source.side.name, source, `new BP: ${bp * 1.2}`);
+				Codes.activate(this, 'star', source, `new BP: ${bp * 1.2}`);
 				return bp * 1.2;
 			};
 		},
 	},
-	swap: { // TODO: Effect not coded yet
+	swap: {
 		name: "SWAP",
+		noCopy: true,
+		onStart(pokemon) {
+			this.actions.useMove('trick', pokemon, { sourceEffect: Codes.Format });
+		}
 	},
 	tear: {
 		name: "TEAR",
+		noCopy: true,
 		onStart(pokemon) {
 			let activated = false;
 			for (const target of pokemon.adjacentFoes()) {
@@ -976,83 +1279,77 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 					activated = true;
 				}
 				const stat = this.sample(['atk', 'def', 'spa', 'spd', 'spe', 'accuracy', 'evasion']);
-				this.boost({ [stat]: -1 }, target, pokemon, CheatCodes);
+				this.boost({ [stat]: -1 }, target, pokemon, Codes.Format);
 			}
 		},
 	},
 	tier: {
 		name: "TIER",
+		noCopy: true,
 		onModifyDamage(dmg, source, target, move) {
-			const tier = source.species.natDexTier;
-			const boost: { [k: number]: string[] } = {
-				1.1: ['OU', 'Uber', 'AG'],
-				1.2: ['UU', 'UUBL'],
-				1.3: ['RU', 'RUBL'],
-				1.7: ['NFE'],
-				1.9: ['LC'],
-			};
-			const key = Object.entries(boost).find(([, tiers]) => tiers.includes(tier));
-			// fallback should never trigger, but i dont feel like crashing the battle when it does
-			const multiplier = key ? Number(key[0]) : 1;
-			this.debug(`TIER: ${source.name}'s damage multipler from ${tier}: ${multiplier}`);
-			return this.chainModify(multiplier);
+			return this.chainModify(source.m.codeEffects['tier'] || 1.1);
 		},
 	},
 	trap: {
 		name: "TRAP",
+		noCopy: true,
 		onAfterMoveSecondarySelf(source, target, move) {
 			if (!target || target === source || target.fainted) return;
 			if (target.addVolatile('trapped', source, move, 'trapper')) {
-				activateCode(this, 'trap', source.side.name, source);
+				Codes.activate(this, 'trap', source);
 			}
 		},
 	},
 	trek: {
 		name: "TREK",
+		noCopy: true,
 	},
 	true: {
 		name: "TRUE",
+		noCopy: true,
 		onModifyMove(move, pokemon, target) {
 			const normalPrimary = pokemon.getTypes(false, true)[0];
-			if (move.type === 'Normal' && normalPrimary !== 'Normal') {
+			if (move?.type === 'Normal' && normalPrimary !== 'Normal') {
 				move.type = normalPrimary;
 			}
 		},
 	},
 	tune: {
 		name: "TUNE",
+		noCopy: true,
 		onSourceDamagingHit(damage, target, source, move) {
-			activateCode(this, 'tune', target.side.name, target);
 			for (const pokemon of this.getAllActive()) {
-				pokemon.addVolatile('perishsong', target, CheatCodes);
+				pokemon.addVolatile('perishsong', target, Codes.Format);
 				this.add('-start', pokemon, 'perish3', '[silent]');
 			}
 		},
 	},
 	vine: {
 		name: "VINE",
+		noCopy: true,
 		onModifyMovePriority: -1,
-		onModifyMove(move, pokemon, target) { // Not sure if this is the correct way
+		onModifyMove(move, pokemon, target) {
 			if (move.id !== 'vinewhip') return;
 			move.basePower = 90;
 			if (pokemon.getStat('spa') > pokemon.getStat('atk')) {
 				move.category = 'Special';
-				activateCode(this, 'vine', pokemon.side, pokemon, `making move category special`);
 			}
-			if (pokemon.getStat('spa', false, true) > pokemon.getStat('atk', false, true)) move.category = 'Special';
+			Codes.activate(this, 'vine', pokemon, `move category: ${move.category}`);
 		},
 	},
 	volt: {
 		name: "VOLT",
+		noCopy: true,
 		onBasePower(basePower, attacker, defender, move) {
-			if (move.type === 'Electric') {
-				activateCode(this, 'volt', attacker.side.name, attacker);
+			if (move?.type === 'Electric') {
+				Codes.activate(this, 'volt', attacker);
 				return this.chainModify(1.1);
 			}
 		},
 	},
 	warp: {
 		name: "WARP",
+		noCopy: true,
 		onModifyMove(move) {
 			move.ignoreImmunity = true;
 		},
@@ -1066,12 +1363,14 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 	},
 	waxy: {
 		name: "WAXY",
+		noCopy: true,
 		onResidual(target, source, effect) {
 			this.actions.useMove('Wish', target);
 		},
 	},
 	what: {
 		name: "WHAT",
+		noCopy: true,
 		onSourceTryAddVolatile(status, target, source, sourceEffect) {
 			if (status.id === 'mustrecharge') return false;
 		},
@@ -1079,29 +1378,33 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 			const spa = pokemon.getStat('spa', false, true);
 			const atk = pokemon.getStat('atk', false, true);
 			if (atk > spa && move.category === 'Special') {
-				activateCode(this, 'what', pokemon.side.name, null, "Atk used in place of SpA");
+				Codes.activate(this, 'what', pokemon, "Atk used in place of SpA");
 				move.category = 'Physical';
 			} else if (spa > atk && move.category === 'Physical') {
-				activateCode(this, 'what', pokemon.side.name, null, "SpA used in place of Atk");
+				Codes.activate(this, 'what', pokemon, "SpA used in place of Atk");
 				move.category = 'Special';
 			}
 		}
 	},
-	wimp: { // TODO: Effect not coded yet
+	wimp: {
 		name: "WIMP",
+		noCopy: true,
+		onEmergencyExit(target) {
+			if (!this.canSwitch(target.side) || target.forceSwitchFlag || target.switchFlag) return;
+			target.switchFlag = true;
+		},
 	},
 	wind: {
 		name: "WIND",
+		noCopy: true,
 		onResidual(pokemon) {
-			if (!pokemon.newlySwitched) return;
-			if (pokemon.side.addSideCondition('Tailwind', pokemon, CheatCodes)) {
-				activateCode(this, 'wind', pokemon.side.name, pokemon);
-			}
+			if (pokemon.activeMoveActions > 1) return;
+			pokemon.side.addSideCondition('Tailwind', pokemon, Codes.Format);
 		},
 	},
-	// oh god
 	x: {
 		name: "X",
+		noCopy: true,
 		onStart(pokemon) {
 			// this already ran
 			if (pokemon.baseMoveSlots.length > 1) return;
@@ -1138,33 +1441,21 @@ export const Conditions: import("../../../sim/dex-conditions").ModdedConditionDa
 
 			for (const moveid of MOVE_REPLACE[TYPE]) {
 				const move = this.dex.moves.get(moveid);
-				pokemon.moveSlots.push(
+				pokemon.moveSlots[pokemon.moveSlots.length] =
+				pokemon.baseMoveSlots[pokemon.baseMoveSlots.length] =
 					{
 						move: move.name,
 						id: move.id,
-						pp: move.noPPBoosts ? move.pp : move.pp * 8 / 5,
-						maxpp: move.noPPBoosts ? move.pp : move.pp * 8 / 5,
+						pp: this.calculatePP(move),
+						maxpp: this.calculatePP(move),
 						target: move.target,
 						disabled: false,
 						disabledSource: '',
 						used: false,
 					}
-				);
-				pokemon.baseMoveSlots.push(
-					{
-						move: move.name,
-						id: move.id,
-						pp: move.noPPBoosts ? move.pp : move.pp * 8 / 5,
-						maxpp: move.noPPBoosts ? move.pp : move.pp * 8 / 5,
-						target: move.target,
-						disabled: false,
-						disabledSource: '',
-						used: false,
-					}
-				);
 			};
-			this.debug(`${pokemon.name}'s X: Added moves from the ${TYPE} type
-				(${MOVE_REPLACE[TYPE]
+			this.debug(`[${pokemon.name}: X]: Added moves from the ${TYPE} type` +
+				`(${MOVE_REPLACE[TYPE]
 					.map(m => this.dex.moves.get(m).name)
 					.join(', ')
 				})`);

@@ -1,4 +1,7 @@
-export const Formats: import('../../../sim/dex-formats').FormatData[] = [
+export const Formats: import('../../../sim/dex-formats').FormatList = [
+	{
+		section: "Cheat Codes",
+	},
 	{
 		name: "[Gen 9 NatDex] Cheat Codes",
 		desc: `The first letter of each Pokemon on your team, and each of their moves, form Codes that give your Pokemon and Team special effects.`,
@@ -8,7 +11,7 @@ export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1x1Nz2d2M9EwlcvDzFvzSOKVo_mKHxP8p35a_h7zr-Os/edit?gid=1258363109#gid=1258363109">Sample Sets</a>`,
 		],
 		mod: 'gen9cheatcodes',
-		debug: true,
+		//searchShow: false,
 		ruleset: ['Standard NatDex', 'CCV'],
 		banlist: [
 			'ND AG', 'Arena Trap', 'Moody', 'Power Construct', 'Shadow Tag', 'King\'s Rock',
@@ -32,7 +35,10 @@ export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 				} else {
 					pokemon.addVolatile(code['set']);
 					this.add('-ability', pokemon, `code: ${c.name}`);
-					this.hint(`${c.name}: ${c.desc}`);
+					if (!pokemon.m.codeShown) {
+						this.hint(`${c.name}: ${c.desc}`);
+						pokemon.m.codeShown = true;
+					}
 				}
 			}
 
@@ -70,5 +76,18 @@ export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 				this.singleEvent('End', innateEffect, null, pokemon);
 			}
 		},
+	},
+	{
+		name: "[Gen 9 NatDex] Cheat Codes (Debug Mode)",
+		desc: `The first letter of each Pokemon on your team, and each of their moves, form Codes that give your Pokemon and Team special effects.`,
+		threads: [
+			`&bullet; <a href="https://www.smogon.com/forums/threads/3789229/">Smogon Thread</a>`,
+			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1x1Nz2d2M9EwlcvDzFvzSOKVo_mKHxP8p35a_h7zr-Os/">Codes Sheet</a>`,
+			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1x1Nz2d2M9EwlcvDzFvzSOKVo_mKHxP8p35a_h7zr-Os/edit?gid=1258363109#gid=1258363109">Sample Sets</a>`,
+		],
+		mod: 'gen9cheatcodes',
+		searchShow: false,
+		debug: true,
+		ruleset: ['[Gen 9 NatDex] Cheat Codes'],
 	},
 ];

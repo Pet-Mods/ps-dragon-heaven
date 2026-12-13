@@ -1150,6 +1150,9 @@ export const commands: Chat.ChatCommands = {
 			throw new Chat.ErrorMessage(this.tr`You can only save replays for battles.`);
 		}
 
+		if (!user.trusted) throw new Chat.ErrorMessage('You do not have the required auth to perform that action.');
+		if (room.battle.format.includes('Debug')) throw new Chat.ErrorMessage(`You cannot upload replays for the Debug Mode format.`);
+
 		const options = (target === 'forpunishment' || target === 'silent') ? target : undefined;
 		await room.uploadReplay(user, connection, options);
 	},
@@ -1505,8 +1508,8 @@ export const commands: Chat.ChatCommands = {
 		if (!user.named) {
 			return this.popupReply(this.tr`You must choose a username before you challenge someone.`);
 		}
-		if (Config.pmmodchat && !user.hasSysopAccess() && !Users.globalAuth.atLeast(user, Config.pmmodchat as GroupSymbol)) {
-			const groupName = Config.groups[Config.pmmodchat].name || Config.pmmodchat;
+		if (Config.challengeauth && !user.hasSysopAccess() && !Users.globalAuth.atLeast(user, Config.challengeauth as GroupSymbol)) {
+			const groupName = Config.groups[Config.challengeauth].name || Config.challengeauth;
 			this.popupReply(this.tr`This server requires you to be rank ${groupName} or higher to challenge users.`);
 			return false;
 		}

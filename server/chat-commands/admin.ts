@@ -1121,13 +1121,14 @@ export const commands: Chat.ChatCommands = {
 	lockdown(target, room, user) {
 		this.checkCan('lockdown');
 
+		const affectRooms = ['affectrooms', 'global'].includes(target);
 		const disabledCommands = Chat.allCommands().filter(c => c.disabled).map(c => `/${c.fullCmd}`);
 		if (disabledCommands.length) {
 			this.sendReply(`${Chat.count(disabledCommands.length, "commands")} are disabled right now.`);
 			this.sendReply(`Be aware that restarting will re-enable them.`);
 			this.sendReply(`Currently disabled: ${disabledCommands.join(', ')}`);
 		}
-		Rooms.global.startLockdown();
+		Rooms.global.startLockdown(null, false, affectRooms);
 
 		this.stafflog(`${user.name} used /lockdown`);
 	},
@@ -1196,6 +1197,7 @@ export const commands: Chat.ChatCommands = {
 			`<div class="broadcast-green"><b>The server restart was canceled.</b></div>`;
 		if (Rooms.global.lockdown === true) {
 			for (const curRoom of Rooms.rooms.values()) {
+				if (curRoom.roomid.includes('battle')) continue;
 				curRoom.addRaw(message).update();
 			}
 			for (const curUser of Users.users.values()) {

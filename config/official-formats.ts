@@ -2,7 +2,7 @@
 // Keep seperate from formats.ts
 
 export const Formats: import('../sim/dex-formats').FormatList = [
-{
+/*{
 	section: "Smogon OU",
 	column: 4,
 	// these are only here to run datasearch!!
@@ -324,4 +324,4 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			this.add('rule', 'Self-KO Clause: If your last Pok\u00e9mon faints to a self-KO move or effect, you will lose the battle');
 		},
 	},
-];
+*/];

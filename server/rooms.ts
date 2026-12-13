@@ -1754,25 +1754,24 @@ export class GlobalRoomState {
 			this.maxUsersDate = Date.now();
 		}
 	}
-	startLockdown(err: Error | null = null, slow = false) {
+	startLockdown(err: Error | null = null, slow = false, affectBattles = true) {
 		if (this.lockdown && err) return;
-		const devRoom = Rooms.get('development');
 		const stack = (err ? Utils.escapeHTML(err.stack!).split(`\n`).slice(0, 2).join(`<br />`) : ``);
 		for (const [id, curRoom] of Rooms.rooms) {
 			if (err) {
-				if (id === 'staff' || id === 'development' || (!devRoom && id === 'lobby')) {
+				if (id === 'staff') {
 					curRoom.addRaw(`<div class="broadcast-red"><b>The server needs to restart because of a crash:</b> ${stack}<br />Please restart the server.</div>`);
 					curRoom.addRaw(`<div class="broadcast-red">You will not be able to start new battles until the server restarts.</div>`);
 					curRoom.update();
 				} else {
 					curRoom.addRaw(`<div class="broadcast-red"><b>The server needs to restart because of a crash.</b><br />No new battles can be started until the server is done restarting.</div>`).update();
 				}
-			} else {
+			} else if (!id.includes('battle')) {
 				curRoom.addRaw(`<div class="broadcast-red"><b>The server is restarting soon.</b><br />Please finish your battles quickly. No new battles can be started until the server resets in a few minutes.</div>`).update();
 			}
 			const game = curRoom.game;
 			// @ts-expect-error TODO: revisit when game.timer is standardized
-			if (!slow && game?.timer && typeof game.timer.start === 'function' && !game.ended) {
+			if (!slow && game?.timer && typeof game.timer.start === 'function' && !game.ended && affectBattles) {
 				// @ts-expect-error see above
 				game.timer.start();
 				if (curRoom.settings.modchat !== '+') {

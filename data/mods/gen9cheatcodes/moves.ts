@@ -1,4 +1,4 @@
-import { CheatCodes } from './scripts';
+import * as Codes from './scripts';
 
 export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 
@@ -112,7 +112,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			duration: 5,
 			durationCallback(target, source, effect) {
-				if (source?.hasItem('lightclay') && effect !== CheatCodes) {
+				if (source?.hasItem('lightclay') && effect !== Codes.Format) {
 					return 8;
 				}
 				return 5;
@@ -141,7 +141,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			duration: 5,
 			durationCallback(target, source, effect) {
-				if (source?.hasItem('lightclay') && effect !== CheatCodes) {
+				if (source?.hasItem('lightclay') && effect !== Codes.Format) {
 					return 8;
 				}
 				return 5;
@@ -173,7 +173,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			duration: 5,
 			durationCallback(target, source, effect) {
-				if (source?.hasItem('lightclay') && effect !== CheatCodes) {
+				if (source?.hasItem('lightclay') && effect !== Codes.Format) {
 					return 8;
 				}
 				return 5;
@@ -400,4 +400,29 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 	},
+
+	// for PAWN
+	revivalblessing: {
+		inherit: true,
+		condition: {
+			duration: 1,
+			onEnd(target) {
+				if (!target || !target.hp || !target.volatiles['pawn']) return;
+				target.faint(null, Codes.Format);
+			},
+			// reviving implemented in side.ts, kind of
+		},
+	},
+
+	// for MISTY
+	mist: {
+		inherit: true,
+		condition: {
+			inherit: true,
+			durationCallback(target, source, effect) {
+				if (effect && effect === Codes.Format) return 0;
+				return 5;
+			},
+		}
+	}
 };

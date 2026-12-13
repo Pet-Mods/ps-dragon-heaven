@@ -1,4 +1,7 @@
-export const Formats: import('../../../sim/dex-formats').FormatData[] = [
+export const Formats: import('../../../sim/dex-formats').FormatList = [
+	{
+		section: "Mix and Mega: Limited Supply",
+	},
 	{
 		name: "[Gen 9] Mix and Mega: Limited Supply Random Battle",
 		mod: 'gen9mnmlimitedsupply',

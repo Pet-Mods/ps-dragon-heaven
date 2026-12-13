@@ -1,4 +1,6 @@
-export const CheatCodes = Dex.formats.get('gen9natdexch34tc0d3z');
+import { Teams } from "../../../sim";
+
+export const Format = Dex.formats.get('gen9natdexcheatcodes');
 
 export interface CodeDetails {
 	id: ID,
@@ -11,8 +13,10 @@ export interface CodeDetails {
 }
 export const CodeInfo: { [code: string]: CodeDetails } = require('./codes-info.json');
 
-const BONUS_ABILITY_CODES: { [k: string]: string } = {
+const BONUS_ABILITY_CODES: { [k: IDEntry]: string } = {
 	// team
+	'cobras': 'corrosion',
+	'coven': 'magicguard',
 	'espeon': 'synchronize',
 	'exequy': 'supremeoverlord',
 	'fluffy': 'fluffy',
@@ -28,23 +32,28 @@ const BONUS_ABILITY_CODES: { [k: string]: string } = {
 	'lets': 'levitate',
 	'monk': 'gorillatactics',
 	'ski': 'slushrush',
-	'volt': 'teravolt', 
+	'volt': 'teravolt',
 }
-const BONUS_MOVE_CODES: { [k: string]: string } = {
-	'cowboy': 'milkdrink',
-	'eggs': 'softboiled',
-	'fat': 'heavyslam',
-	'fest': 'celebrate',
-	'king': 'kingsshield',
-	'paid': 'makeitrain',
-	'pawn': 'revivalblessing', // Semi Coded: 2nd effect not coded yet || This Pokemon gains Revival Blessing as an additional move. The user faints after using Revival Blessing.
-	'pika': 'volttackle',
-	'spin': 'rapidspin',
-	'rest': 'rest', 
-	'trek': 'trailblaze',
-	'vine': 'vinewhip',
+const BONUS_MOVE_CODES: { [k: IDEntry]: string[] } = {
+	// team
+	'coven':  ['mysticalfire'],
+	'cowboy': ['milkdrink'],
+	'wizard': ['magiccoat', 'magicpowder', 'magicroom'],
+	// set
+	'burp': ['stockpile', 'spitup', 'swallow', 'belch'],
+	'eggs': ['softboiled'],
+	'fat':  ['heavyslam'],
+	'fest': ['celebrate'],
+	'king': ['kingsshield'],
+	'paid': ['makeitrain'],
+	'pawn': ['revivalblessing'],
+	'pika': ['volttackle'],
+	'spin': ['rapidspin'],
+	'rest': ['rest'],
+	'trek': ['trailblaze'],
+	'vine': ['vinewhip'],
 }
-const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
+const BONUS_POKEMON_CODES: { [k: IDEntry]: PokemonSet } = {
 	'apples': {
 		name: "Appletunfans Child",
 		species: 'Appletun',
@@ -131,64 +140,97 @@ const BONUS_POKEMON_CODES: { [k: string]: PokemonSet } = {
 		level: 100,
 	},
 }
-const BONUS_TYPE_CODES: { [c: string]: string } = {
+const BONUS_TYPE_CODES: { [c: IDEntry]: string } = {
 	// set
 	'fish': 'Water',
 	'paid': 'Steel',
 	// team
+	'cobras': 'Poison',
 	'espeon': 'Psychic',
 	'spooky': 'Ghost',
 };
+const PRIMARY_TYPE_CODES: { [c: IDEntry]: string } = {
+	// set
+	'evil': 'Dark',
+	'fire': 'Fire',
+	'star': 'Fairy',
+	// team
+};
+const CUSTOM_TYPES: { [c: IDEntry]: string[] } = {
+	'ledian': ['Bug', 'Fighting'],
+}
 
-/** Debugging function: A cheat code has activated. */
-export function activateCode(b: Battle, n: string, p: string, s?: Pokemon | null, m?: string) {
-	const c = CodeInfo[n];
-	b.debug(`${p}'s ${s ? `${s.name}'s set` : `team`} code ${c.name} activated${m ? ` (${m})` : ''}`);
+// #region Functions
+
+/** A code with an otherwise invisible effect triggered. */
+export function activate(
+	b: Battle,
+	code: CodeDetails | string,
+	holder: Pokemon | string,
+	message?: string
+) {
+	const msg = typeof holder === 'string' ?
+		`${holder}'s team` :
+		`${holder.side.name}'s ${holder}'s set`;
+
+	if (typeof code === 'string') code = CodeInfo[code];
+
+	b.debug(`${msg} code ` +
+		`${code.name} activated${message ? ` (${message})` : ''}`);
 }
 
 /** Rebuild a Pokemon's types from codes that modify them. */
-function calculateTypes(p: Pokemon) {
-	const baseTypes = [...p.species.types];
-	let types: string[] = [...(baseTypes || [])];
+export function calculateTypes(p: Pokemon) {
+	const baseTypes = p.species.types;
+	let types: string[] = [...baseTypes];
 
 	const s = p.m.codes['set'];
 	const t = p.m.codes['team'];
+	const e: string[] = p.m.codes['effect'];
 
-	if (s && s === 'star') {
-		const sType = p.species.types[1];
-		if (sType === 'Fairy' || !sType) {
-			types = ['Fairy'];
+	if (s || t) {
+		if (p.m.codeGenerated && CUSTOM_TYPES[p.species.id]) {
+			types = CUSTOM_TYPES[p.species.id];
 		} else {
-			types = ['Fairy', sType];
+			for (const c of [s, t, ...e]) {
+				if (PRIMARY_TYPE_CODES[c]) {
+					const type2 = types[1];
+					types = [PRIMARY_TYPE_CODES[c]];
+					if (type2) types.push(type2);
+				}
+				if (BONUS_TYPE_CODES[c]) {
+					const newType = BONUS_TYPE_CODES[c];
+					tryPush(types, newType);
+				}
+			}
 		}
-	};
-	if (p.m.codeGenerated && t && t === 'bugsy') types = ['Bug', 'Fighting'];
-
-	if (t) {
-		const typeT = BONUS_TYPE_CODES[t];
-		if (typeT && !types.includes(typeT)) types.push(typeT);
+		// did the types even change? don't return types if so
+		if (baseTypes.length === types.length && baseTypes.every((type, i) => type === types[i])) return null;
+		return types;
 	}
-	if (s) {
-		const typeS = BONUS_TYPE_CODES[s];
-		if (typeS && !types.includes(typeS)) types.push(typeS);
-	}
-
-	if (baseTypes.length === types.length && baseTypes.every((type, i) => type === types[i])) return;
-	return types;
+	return null;
 }
 
-export function getCodes(type: 'set' | 'team' | 'all'): string[] {
-	const all = type === 'all';
-	if (!(type === 'set' || type === 'team' || all)) throw new Error(`invalid type ${type} passed to getCodes`);
-	if (all) return Object.keys(CodeInfo);
-	return Object.keys(CodeInfo).filter(id => CodeInfo[id].type === type);
+/** Initializes the properties for Cheat Codes. */
+function init(p: Pokemon, fromCode?: true) {
+	const inherit = fromCode ? p.side.pokemon[0].m : null;
+	p.m.codeGenerated = true;
+	p.m.codes = {
+		'set': null,
+		'team': inherit ? `${inherit.codes['team']}` : null,
+		'effect': inherit ? [...inherit.codes['effect']] : [],
+	}
+	p.m.abilities = [];
+	p.m.codeEffects = inherit ? {...inherit.codeEffects} : {};
+	p.m.codeShown = false;
+	return true;
 }
 
 /** Disable a set or team code */
-export function disableCode(b: Battle, t: 'set' | 'team', s?: Side | null, p?: Pokemon) {
-	switch (t) {
+export function disable(b: Battle, type: 'set' | 'team', s?: Side | null, p?: Pokemon) {
+	switch (type) {
 		case 'team':
-			if (!s) throw new Error(`'team' disableCode passed no Side`);
+			if (!s) throw new Error(`'team' Codes.disable passed no Side`);
 			b.debug(`${s.name}'s team code '${s.pokemon[0].m.codes['team']}' cleared`);
 			for (const p of s.pokemon) {
 				if (p.volatiles[p.m.codes['team']]) p.removeVolatile(p.m.codes['team']);
@@ -196,33 +238,69 @@ export function disableCode(b: Battle, t: 'set' | 'team', s?: Side | null, p?: P
 			};
 			break;
 		case 'set':
-			if (!p) throw new Error(`'set' disableCode passed no Pokemon`);
+			if (!p) throw new Error(`'set' Codes.disable passed no Pokemon`);
 			b.debug(`${p.name}'s set code '${p.m.codes['set']}' cleared`);
 			if (p.volatiles[p.m.codes['set']]) p.removeVolatile(p.m.codes['set']);
 			delete p.m.codes['set'];
 			break;
 		default:
-			throw new Error(`Invalid code type passed to disableCode: ${t}`);
+			throw new Error(`Invalid code type passed to Codes.disable: ${type}`);
 	}
 }
 
+export function get(type: 'set' | 'team' | 'all'): string[] {
+	const all = type === 'all';
+	if (!(type === 'set' || type === 'team' || all)) throw new Error(`invalid type ${type} passed to Codes.get`);
+	if (all) return Object.keys(CodeInfo);
+	return Object.keys(CodeInfo).filter(id => CodeInfo[id].type === type);
+}
+
+/** Adds a value to an array, only if the array does not already have the string. */
+export function tryPush(target: string[], value: string) {
+	if (!target || !value || target.includes(value)) return false;
+	target.push(value);
+	return true;
+}
+
 /** Prevents duplicated moves/abilities/species based on codes and brought team, and enforces code banlist. */
-export function validateCodes(team: PokemonSet[], dex: ModdedDex): string[] {
+export function validate(team: PokemonSet[], dex: ModdedDex): string[] {
 	const problems: string[] = [];
 	// const usedCodes: { [code: string]: string } = {};
 
 	const maybeTeamCode = team.map(set => dex.toID(set.species).charAt(0)).join('');
-	const teamCode = getCodes('team').includes(maybeTeamCode) ? CodeInfo[maybeTeamCode] : null;
+	const teamCode = get('team').includes(maybeTeamCode) ? CodeInfo[maybeTeamCode] : null;
 	const givenSpecies = teamCode ? dex.species.get(BONUS_POKEMON_CODES[teamCode.id]?.species || '') : null;
 	const otherMoveEffect: { [k: string]: string[] } = {
 		'victor': ['vcreate'],
-		'wizard': ['magiccoat', 'magicpowder', 'magicroom'],
 	};
+	let allowUber: boolean | string = teamCode?.id === 'ubers';
 
 	for (const set of team) {
-		const name = set.name || set.species;
+		const name = set.name !== set.species ? `${set.name} (${set.species})` : `${set.species}`;
+
+		// UBERS check is in the validator? Whaaaa?
+		if (Dex.species.get(set.species).natDexTier === 'Uber') {
+			if (!allowUber) {
+				// they don't have the code at all
+				problems.push(`${name} is tagged ND Uber, which is banned.`);
+			} else {
+				if (typeof allowUber === 'string') {
+					// they have the code, but it was used
+					problems.push(`${name} is tagged ND Uber, which is banned.`);
+					problems.push(`(You have the team code UBERS, but you already have an Uber ${allowUber}.)`);
+				} else if (CodeInfo['ubers'].banlist?.includes(Dex.toID(Dex.species.get(set.species).baseSpecies))) {
+					// the mon is banned from the code
+					problems.push(`${name} is is tagged ND Uber, which is banned.`);
+					problems.push(`(You have the team code UBERS, but ${name} is banned from using it.)`);
+				} else {
+					// pass, and log that is used the Uber validation
+					allowUber = name;
+				}
+			}
+		}
+
 		const maybeSetCode = set.moves.map(m => dex.toID(m).charAt(0)).join('');
-		const setCode = getCodes('set').includes(maybeSetCode) ? CodeInfo[maybeSetCode] : null;
+		const setCode = get('set').includes(maybeSetCode) ? CodeInfo[maybeSetCode] : null;
 
 		// Pokemon granted by team code
 		const species = dex.species.get(set.species);
@@ -240,8 +318,8 @@ export function validateCodes(team: PokemonSet[], dex: ModdedDex): string[] {
 		if (setCode) {
 			const banned = setCode.banlist?.includes(Dex.species.get(Dex.species.get(set.species).baseSpecies).id);
 			if (banned) {
-				problems.push(`${name} is banned from using ${setCode.name}.` +
-					`(If this code was unintentional, rearrange your moves, which will remove the code.)`);
+				problems.push(`${name} is banned from using ${setCode.name}.`);
+				problems.push(`(If this code was unintentional, rearrange your moves, which will remove the code.)`);
 			};
 			/* if (usedCodes[setCode]) {
 				problems.push(`${setCode} is used multiple times. (${pokemon.name} and ${usedCodes[setCode]} both have it.)`);
@@ -253,21 +331,21 @@ export function validateCodes(team: PokemonSet[], dex: ModdedDex): string[] {
 		for (const [type, code] of [['team', teamCode], ['set', setCode]] as const) {
 			if (!code) continue;
 
-			const move = dex.moves.get(BONUS_MOVE_CODES[code.id] || '');
-			if (move.exists && set.moves.some(m => dex.toID(m) === move.id)) {
-				problems.push(`${name} has ${move.name}, which is granted by the ${type} code ${code.name}.`);
+			if (BONUS_MOVE_CODES[code.id]) {
+				for (const givenMove of BONUS_MOVE_CODES[code.id]) {
+					const move = dex.moves.get(givenMove);
+					if (move.exists && set.moves.some(m => dex.toID(m) === move.id)) {
+						problems.push(`${name} has ${move.name}, which is granted by the ${type} code ${code.name}.`);
+					}
+				}
 			}
-			/* const ability = dex.abilities.get(BONUS_ABILITY_CODES[code.id] || '');
-			if (ability.exists && dex.toID(set.ability) === ability.id) {
-				problems.push(`${name} has ${ability.name}, which is granted by the ${type} code ${code.name}.`);
-			} */
 		}
 	}
 
 	return problems;
 }
 
-// #region end helper functions
+// #region Battle scripts
 
 export const Scripts: ModdedBattleScriptsData = {
 	gen: 9,
@@ -287,11 +365,11 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (this.volatiles['gastroacid']) return true;
 
 			// Check if any active pokemon have the ability Neutralizing Gas
-			if (this.hasItem('Ability Shield') || this.m.innates?.includes('neutralizinggas') ||
+			if (this.hasItem('Ability Shield') || this.m.abilities?.includes('neutralizinggas') ||
 				this.ability === ('neutralizinggas' as ID)) return false;
 			for (const pokemon of this.battle.getAllActive()) {
 				// can't use hasAbility because it would lead to infinite recursion
-				if ((pokemon.m.innates?.includes('neutralizinggas') || pokemon.ability === ('neutralizinggas' as ID)) &&
+				if ((pokemon.m.abilities?.includes('neutralizinggas') || pokemon.ability === ('neutralizinggas' as ID)) &&
 					!pokemon.volatiles['gastroacid'] && !pokemon.transformed &&
 					!pokemon.abilityState.ending && !this.volatiles['commanding']) {
 					return true;
@@ -367,7 +445,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				isPermanent?: boolean, abilitySlot = '0', message?: string
 			) {
 				const rawSpecies = this.battle.dex.species.get(speciesId);
-		
+
 				const species = this.setSpecies(rawSpecies, source);
 				if (!species) return false;
 
@@ -448,7 +526,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			for (const pokemon of this.battle.getAllActive()) {
 				if (pokemon && !pokemon.fainted && !pokemon.ignoringAbility() &&
 					(pokemon.getAbility().suppressWeather ||
-						pokemon.m.innates?.some((k: string) => this.battle.dex.abilities.get(k).suppressWeather))) {
+						pokemon.m.abilities?.some((k: string) => this.battle.dex.abilities.get(k).suppressWeather))) {
 					return true;
 				}
 			}
@@ -521,17 +599,10 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Prepare codes
 		for (const side of this.sides) {
 			for (const p of side.pokemon) {
-				// prepare .m data to escape non-array `any`
-				p.m.innates = [];
-				p.m.codes = {
-					'set': null,
-					'team': null,
-					'effect': [],
-				};
-				p.m.codeEffects = {};
+				init(p);
 			}
 			const maybeCode = side.pokemon.map(p => p.species.name.charAt(0).toLowerCase()).join('');
-			const code = getCodes('team').includes(maybeCode) ? CodeInfo[maybeCode] : null;
+			const code = get('team').includes(maybeCode) ? CodeInfo[maybeCode] : null;
 			if (code) {
 				for (const pokemon of side.pokemon) {
 					pokemon.m.codes['team'] = code.id;
@@ -541,13 +612,13 @@ export const Scripts: ModdedBattleScriptsData = {
 			} else {
 				this.add(`raw|<div class="broadcast-red"><b>${side.name} has no team code.</b></div>`);
 			};
-			this.debug(`TEAM code for ${side.name}: '${maybeCode}' (${code ? '' : 'in'}valid)`);
+			this.debug(`[${side.name} TEAM]: '${maybeCode}' (${code ? '' : 'in'}valid)`);
 
 			for (const pokemon of side.pokemon) {
 				const maybeCode = pokemon.moveSlots.map(m => m.id.charAt(0)).join('');
-				const code = getCodes('set').includes(maybeCode) ? CodeInfo[maybeCode] : null;
+				const code = get('set').includes(maybeCode) ? CodeInfo[maybeCode] : null;
 				if (code) pokemon.m.codes['set'] = code.id;
-				this.debug(`SET code for ${side.name}'s ${pokemon.species.name}: '${maybeCode}' (${code ? '' : 'in'}valid)`);
+				this.debug(`[${side.name} SET: ${pokemon.species.name}]: '${maybeCode}' (${code ? '' : 'in'}valid)`);
 			};
 		};
 
@@ -557,62 +628,73 @@ export const Scripts: ModdedBattleScriptsData = {
 			const foeTeamCode = side.foe.pokemon[0].m.codes['team'];
 
 			switch (foeTeamCode) {
-				case 'four':
-					const trim = side.pokemon.splice(4, side.pokemon.length - 4);
-					// BUGSY breaks without reassigning
-					if (teamCode === 'bugsy') side.pokemon[0].m.bugsyStat = trim[0];
-					break;
 				case 'noclip':
 				case 'tracks':
 					for (const p of side.pokemon) {
 						p.m.codes['effect'].push(foeTeamCode);
 					}
 					break;
-				case 'sleuth':
-					let buf = `<div class="infobox"><details><summary>${side.name}'s team info:</summary>`;
+
+				case 'cobras':
 					for (const p of side.pokemon) {
+						tryPush(p.m.abilities, 'corrosion');
 						p.m.codes['effect'].push(foeTeamCode);
-						const name = p.species.name;
-						const item =
-							p.m.codes['team'] === 'quetta' ?
-							`None ${p.set.item ? `(was ${this.dex.items.get(p.set.item).name})` : ''}` :
-							p.set.item ? this.dex.items.get(p.set.item).name : `No Item`;
-						const moves = p.set.moves
-							.map(m => `- ${this.dex.moves.get(m).name}`)
-							.join('<br />');
-					
-						buf += `<details style="margin-left: 1em"><summary>${name}:</summary>`;
-						buf += `Item: ${item}<br />Moves:<br />${moves}`;
-						buf += `</details>`;
 					}
-					buf += `</details></div>`;
-					this.add(`html`, buf);
+					break;
+				case 'four':
+					const trim = side.pokemon.splice(4, side.pokemon.length - 4);
+					// BUGSY breaks without reassigning
+					if (teamCode === 'bugsy') side.pokemon[0].m.bugsyStat = trim[0];
+					break;
+				case 'sleuth':
+					const team = side.pokemon.map(pokemon => {
+						const set = pokemon.set;
+						const newSet: PokemonSet = {
+							name: '',
+							species: set.species,
+							item: pokemon.m.codes['team'] === 'quetta' ? 'none (removed by QUETTA)' : set.item,
+							ability: pokemon.m.codes['set'] ? `(Code:)` +
+								`${CodeInfo[pokemon.m.codes['set']].name}` : 'none',
+							moves: set.moves,
+							nature: '',
+							gender: pokemon.gender,
+							evs: null!,
+							ivs: null!,
+							level: set.level,
+						};
+						// This is done so the client doesn't flag Zacian/Zamazenta as illusions
+						// when they use their signature move
+						if ((this.toID(set.species) === 'zacian' && this.toID(set.item) === 'rustedsword') ||
+							(this.toID(set.species) === 'zamazenta' && this.toID(set.item) === 'rustedshield')) {
+							newSet.species = Dex.species.get(set.species + 'crowned').name;
+							const crowned: { [k: string]: string } = {
+								'Zacian-Crowned': 'behemothblade', 'Zamazenta-Crowned': 'behemothbash',
+							};
+							const ironHeadIndex = set.moves.map(this.toID).indexOf('ironhead' as ID);
+							if (ironHeadIndex >= 0) {
+								newSet.moves[ironHeadIndex] = crowned[newSet.species];
+							}
+						}
+						return newSet;
+					});
+
+					this.add('showteam', side.id, Teams.pack(team));
 					break;
 				case 'survey':
 					for (const p of side.pokemon) {
 						p.m.codes['effect'].push(foeTeamCode);
 					};
-					disableCode(this, 'team', side.foe);
+					disable(this, 'team', side.foe);
 					break;
 			}
-			
+
 			// Codes that give you an extra Pokemon
 			if (BONUS_POKEMON_CODES[teamCode]) {
 				const codePkmn = side.addPokemon(BONUS_POKEMON_CODES[teamCode]);
-				if (codePkmn) {
-					codePkmn.m.codeGenerated = true;
-					codePkmn.m.codes = {
-						'set': null,
-						'team': teamCode,
-						'effect': codePkmn.side.pokemon[0].m.codes['effect'],
-					}
-					codePkmn.m.innates = [];
-					codePkmn.m.codeEffects = {};
-				};
+				if (codePkmn) init(codePkmn, true);
 			}
 
 			switch (teamCode) {
-
 				case 'bugsy':
 					const ledian = side.pokemon.find(p => p.m.codeGenerated);
 					let [atkMon, defMon, spaMon, spdMon, hpSpeMon] = side.pokemon;
@@ -630,7 +712,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						spd: spdMon.baseStoredStats.spd,
 						spe: hpSpeMon.baseStoredStats.spe,
 					};
-				
+
 					let stat: StatIDExceptHP;
 					for (stat in stats) {
 						ledian.baseStoredStats[stat] = stats[stat];
@@ -638,7 +720,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						if (ledian.modifiedStats) ledian.modifiedStats[stat] = stats[stat];
 					}
 					ledian.speed = ledian.storedStats.spe;
-				
+
 					// split hp since its qUIrkY
 					ledian.baseMaxhp = hpSpeMon.baseMaxhp;
 					ledian.maxhp = hpSpeMon.baseMaxhp;
@@ -651,7 +733,43 @@ export const Scripts: ModdedBattleScriptsData = {
 					for (const p of side.pokemon) delete p.m.bugsyStat;
 
 					break;
+				case 'chroma':
+					const colorCounts: {[color: string]: number} = {};
+					for (const p of side.pokemon) {
+						colorCounts[p.species.color] = (colorCounts[p.species.color] || 0) + 1;
+						const sameColor = colorCounts[p.species.color] - 1;
+						p.m.codeEffects['chroma'] = 1 + (0.05 * sameColor);
+					}
+					break;
+				case 'god':
+					const pokemonToClone = [...side.pokemon];
+					for (const poke of pokemonToClone) {
+						const forme = poke.species.types[0];
+						const arcForme = `Arceus-${forme}`;
+						const holdingItem = Dex.items.get(poke.set.item);
+						// Plate, or if Arc-Normal, the donor's item, unless a gimmick item
+						const item = arcForme !== 'Arceus-Normal' ?
+							Dex.species.get(arcForme).requiredItems![0] :
+							((holdingItem.zMove || holdingItem.megaStone) ?
+							'' : holdingItem.name);
 
+						const arceus: PokemonSet = {
+							name: arcForme,
+							species: arcForme,
+							item,
+							ability: 'Multitype',
+							moves: [...poke.moves],
+							nature: 'Serious',
+							gender: 'N',
+							evs: { hp: 84, atk: 84, def: 84, spa: 84, spd: 84, spe: 84 },
+							ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+							level: 90,
+						};
+						if (side.addPokemon(arceus)) {
+							init(side.pokemon[side.pokemon.length - 1], true);
+						};
+					};
+					break;
 				case 'gofish':
 					const pairs = Object.values(
 						side.pokemon.flatMap(pokemon => pokemon.baseSpecies.types)
@@ -660,13 +778,23 @@ export const Scripts: ModdedBattleScriptsData = {
 								return counts;
 							}, {} as {[type: string]: number})
 						).reduce((sum, count) => sum + Math.floor(count / 2), 0);
-					const Gboost = 1 + (0.05 * pairs);
-					this.debug(`${side.name}'s GOFISH boost: ${Gboost}`)
+					const Gboost = (100 + Math.min((5 * pairs), 20)) / 100;
+					this.debug(`[${side.name}: GOFISH] boost: ${Gboost}`)
 					for (const p of side.pokemon) {
 						p.m.codeEffects['gofish'] = Gboost;
 					}
 					break;
-
+				case 'muscle':
+					for (const p of side.pokemon) {
+						if (!(p.types.includes('Fighting') || p.m.moddedTypes.includes('Fighting'))) continue;
+						const abilities = [];
+						for (const a of Object.values(p.species.abilities)) {
+							if (p.hasAbility(a)) continue;
+							if (tryPush(p.m.abilities, a)) abilities.push(a);
+						}
+						this.debug(`[${side.name}: MUSCLE] added ${abilities.join(', ')} to ${p.species.name}`);
+					}
+					break;
 				case 'pride':
 					const pyroar = side.pokemon.find(p => p.m.codeGenerated);
 					if (!pyroar) throw new Error(`PRIDE code team generation failed: No Pyroar was found.`);
@@ -696,25 +824,74 @@ export const Scripts: ModdedBattleScriptsData = {
 						for (const p of majority) {
 							p.m.codeEffects['pride'] = Pboost;
 						}
-						this.debug(`${side.name}'s PRIDE boost: ${Pboost}`);
+						this.debug(`[${side.name}: PRIDE] boost: ${Pboost}`);
 					} else {
-						this.debug(`No boost was given to ${side.name}'s PRIDE due to a gender equal`);
+						this.debug(`[${side.name}: PRIDE] no boost (gender equal)`);
 					}
 					break;
-
-				case 'shower':
-					side.pokemon[side.pokemon.length - 1].m.innates.push('drizzle');
+				case 'scamp':
+					let nfe: Pokemon | Pokemon[] = side.pokemon.filter(p => p.species.nfe);
+					if (nfe.length !== 1) return;
+					nfe = nfe[0]; // escape array
+					const scamp = {
+						name: nfe.species.name,
+						species: nfe.species.evos[0],
+						item: nfe.item,
+						ability: nfe.ability,
+						moves: [...nfe.moves],
+						nature: nfe.set.nature,
+						gender: nfe.gender,
+						evs: { ...nfe.set.evs },
+						ivs: { ...nfe.set.ivs },
+						level: nfe.level,
+					};
+					if (side.addPokemon(scamp)) {
+						init(side.pokemon[side.pokemon.length - 1], true);
+					};
 					break;
-
-				case 'quetta': {
+				case 'shift':
 					const boosted = new WeakSet<Species>();
+					const bonuses: {[tier: string]: number} = {UU: 10, RU: 20, NFE: 30, LC: 30};
+
+					for (const pokemon of side.pokemon) {
+						const bonus = bonuses[pokemon.baseSpecies.tier];
+						if (!bonus) continue;
+					
+						const boost = (species: Species): Species => {
+							const clone = this.dex.deepClone(species);
+							for (const stat of ['atk', 'def', 'spa', 'spd', 'spe'] as const) clone.baseStats[stat] += bonus;
+							boosted.add(clone);
+							return clone;
+						};
+					
+						const base = this.dex.species.get(pokemon.baseSpecies.baseSpecies);
+						const eligible = new Set<string>([pokemon.baseSpecies.name]);
+						for (const forme of base.otherFormes || []) {
+							const species = this.dex.species.get(forme);
+							if (species.battleOnly || species.isMega) eligible.add(forme);
+						}
+					
+						const originalSetSpecies = pokemon.setSpecies.bind(pokemon);
+						pokemon.setSpecies = (rawSpecies, ...rest) => originalSetSpecies(
+							eligible.has(rawSpecies.name) && !boosted.has(rawSpecies) ? boost(rawSpecies) : rawSpecies,
+							...rest
+						);
+					
+						pokemon.setSpecies(pokemon.baseSpecies);
+					}
+					break;
+				case 'shower':
+					tryPush(side.pokemon[side.pokemon.length - 1].m.abilities, 'drizzle');
+					break;
+				case 'quetta':
+					const boosted2 = new WeakSet<Species>();
 					const boost = (species: Species): Species => {
 						const clone = this.dex.deepClone(species);
 						for (const stat of ['atk', 'def', 'spa', 'spd', 'spe'] as const) clone.baseStats[stat] += 20;
-						boosted.add(clone);
+						boosted2.add(clone);
 						return clone;
 					};
-				
+
 					for (const pokemon of side.pokemon) {
 						pokemon.item = '';
 						pokemon.canMegaEvo = false;
@@ -734,54 +911,71 @@ export const Scripts: ModdedBattleScriptsData = {
 						pokemon.setSpecies(pokemon.baseSpecies);
 					}
 					break;
-				}
-
-				case 'wizard':
-					const moves = ['magiccoat', 'magicpowder', 'magicroom'];
-					for (const pokemon of side.pokemon) {
-						for (const move of moves.map(m => this.dex.moves.get(m))) {
-							pokemon.moveSlots[pokemon.moveSlots.length] =
-							pokemon.baseMoveSlots[pokemon.baseMoveSlots.length] = {
-								id: move.id,
-								move: move.name,
-								pp: this.calculatePP(move),
-								maxpp: this.calculatePP(move),
-								disabled: false,
-								used: false,
-							};
-						};
-					};
-					break;
 				};
 
 			// Codes that apply a bonus Ability to the entire team
 			if (BONUS_ABILITY_CODES[teamCode]) {
 				for (const pokemon of side.pokemon) {
-					pokemon.m.innates.push(BONUS_ABILITY_CODES[teamCode]);
-				};
+					tryPush(pokemon.m.abilities, BONUS_ABILITY_CODES[teamCode]);
+				}
 			}
 		}
 
 		// Set codes
 
-		// Codes that give you an extra Ability or move
+		// Codes that give you an extra Ability or set of moves
 		for (const pokemon of this.getAllPokemon()) {
 			const setCode = pokemon.m.codes['set'];
-			if (BONUS_MOVE_CODES[setCode]) {
-				const move = this.dex.moves.get(BONUS_MOVE_CODES[setCode]);
-				pokemon.moveSlots[pokemon.moveSlots.length] =
-				pokemon.baseMoveSlots[pokemon.baseMoveSlots.length] = {
-					id: move.id,
-					move: move.name,
-					pp: this.calculatePP(move),
-					maxpp: this.calculatePP(move),
-					disabled: false,
-					used: false,
-				};
-			};
+			for (const code of [setCode, pokemon.m.codes['team']]) {
+				if (!code || !BONUS_MOVE_CODES[code]) continue;
+				for (const givenMove of BONUS_MOVE_CODES[code]) {
+					const move = this.dex.moves.get(givenMove);
+					pokemon.moveSlots[pokemon.moveSlots.length] =
+					pokemon.baseMoveSlots[pokemon.baseMoveSlots.length] = {
+						id: move.id,
+						move: move.name,
+						pp: this.calculatePP(move),
+						maxpp: this.calculatePP(move),
+						disabled: false,
+						used: false,
+					};
+				}
+			}
 			if (BONUS_ABILITY_CODES[setCode]) {
-				pokemon.m.innates.push(BONUS_ABILITY_CODES[setCode]);
+				tryPush(pokemon.m.abilities, BONUS_ABILITY_CODES[setCode]);
 			};
+			switch (setCode) {
+				case 'card':
+					const mult = pokemon.side.pokemon.filter(p => p.m.codes['set'] === 'card').length;
+					pokemon.m.codeEffects['card'] = (11 - mult) / 10;
+					break;
+				case 'swap':
+					if (pokemon.item || pokemon.m.codes['team'] === 'quetta') disable(this, 'set', null, pokemon);
+					break;
+				case 'tier':
+					const tier = pokemon.species.natDexTier;
+					const boost: { [k: number]: string[] } = {
+						1.1: ['OU', 'Uber', 'AG'],
+						1.2: ['UU', 'UUBL'],
+						1.3: ['RU', 'RUBL'],
+						1.7: ['NFE'],
+						1.9: ['LC'],
+					};
+					// reverse lookup, since an object can't be keyed by an Array
+					const key = Object.entries(boost).find(([, tiers]) => tiers.includes(tier));
+					const multiplier = key ? Number(key[0]) : 1;
+					pokemon.m.codeEffects['tier'] = multiplier;
+					this.debug(`[${pokemon.name}: TIER] multipler from ${tier}: ${multiplier}`);
+					break;
+				case 'qa':
+						const moves: string[] = [];
+						for (const move of pokemon.side.pokemon.flatMap(p => p.moveSlots.map(m => m.id))) {
+							if (pokemon.baseMoveSlots.map(m => m.id).includes(move)) continue;
+							tryPush(moves, move);
+						}
+						pokemon.m.codeEffects['qa'] = moves;
+					break;
+			}
 			pokemon.m.moddedTypes = calculateTypes(pokemon);
 			if (pokemon.m.moddedTypes) pokemon.types = [...pokemon.m.moddedTypes];
 		}

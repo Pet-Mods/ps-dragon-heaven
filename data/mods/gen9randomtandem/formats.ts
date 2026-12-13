@@ -1,4 +1,7 @@
-export const Formats: import('../../../sim/dex-formats').FormatData[] = [
+export const Formats: import('../../../sim/dex-formats').FormatList = [
+	{
+		section: "Random Tandem",
+	},
 	{
 		name: "[Gen 9] Random Tandem",
 		threads: [

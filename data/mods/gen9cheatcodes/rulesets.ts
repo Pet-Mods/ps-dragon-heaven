@@ -1,12 +1,17 @@
-import { validateCodes } from './scripts';
+import { validate } from './scripts';
 
 export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable = {
 	ccv: {
 		name: "CCV",
 		effectType: 'ValidatorRule',
-		desc: "Prevents duplication and usage of banned codes for Pokemon.",
 		onValidateTeam(team) {
-			return validateCodes(team, this.dex);
+			return validate(team, this.dex);
 		},
+	},
+	speciesclause: {
+		inherit: true,
+		// if we add it to the rules in onBegin, the client will
+		// know about it, and can get confused with codes like GOD.
+		onBegin() {},
 	},
 };

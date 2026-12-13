@@ -516,6 +516,8 @@ exports.lastfmkey = '';
  * @type {'ripgrep' | 'fs'}
  */
 exports.chatlogreader = 'fs';
+
+
 /**
  * permissions and groups:
  *   Each entry in `grouplist` is a separate group. Some of the members are "special"
@@ -564,25 +566,13 @@ exports.chatlogreader = 'fs';
  *     - modchat: Set modchat.
  *     - potd: Set PotD.
  *     - forcewin: /forcewin command.
- *     - battlemessage: /a command.
  *     - tournaments: creating tournaments (/tour new, settype etc.)
  *     - gamemoderation: /tour dq, autodq, end etc.
  *     - gamemanagement: enable/disable games, minigames, and tournaments.
  *     - minigame: make minigames (hangman, polls, etc.).
  *     - game: make games.
- *	   - DH3: avatar: control custom avatars.  
+ *	   - DH3: avatar: control custom avatars.
  */
-
-
-/** 
- *	DH2 extra config settings
- */
-
-/* exports.serverid = '';
- *exports.servertoken = '';
- */
-exports.usesqlite = true
-exports.usesqlitemodlog = true
 
 exports.grouplist = [
 	{

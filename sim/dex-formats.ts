@@ -559,6 +559,47 @@ export class DexFormats {
 		this.formatsListCache = null;
 	}
 
+	/**
+	 * Dynamically generates a Formats object from each
+	 * mod's Formats export, if it has one.
+	 */
+	private buildModFormats(firstColumn: number): AnyObject[] {
+		const built: AnyObject[] = [];
+		let sections = 0;
+
+		for (const modid of Object.keys(this.dex.dexes).sort()) {
+			if (modid === 'base') continue;
+			if (modid.includes('.')) continue;
+
+			let modFormats;
+			try {
+				modFormats = require(`${__dirname}/../data/mods/${modid}/formats`).Formats;
+			} catch (e: any) {
+				// skip error if it just doesn't exist, since base gen mods won't
+				if (e.code !== 'MODULE_NOT_FOUND' && e.code !== 'ENOENT') throw e;
+				continue;
+			}
+			if (!Array.isArray(modFormats)) {
+				throw new TypeError(`Exported property 'Formats' from "./data/mods/${modid}/formats.ts" must be an array`);
+			}
+
+			const header = modFormats[0];
+			if (!header?.section || header.name || modFormats.slice(1).some((f: AnyObject) => f.section)) {
+				throw new Error(`"./data/mods/${modid}/formats.ts" must specify a Section at its start`);
+			}
+			if (modFormats.some((f: AnyObject) => f.column !== undefined)) {
+				throw new Error(`"./data/mods/${modid}/formats.ts" cannot specify a Section`);
+			}
+
+			built.push({section: header.section, column: firstColumn + Math.floor(sections / 10)});
+			for (const format of modFormats.slice(1)) {
+				built.push({...format, mod: format.mod ?? modid});
+			}
+			sections++;
+		}
+		return built;
+	}
+
 	load(): this {
 		if (!this.dex.isBase) throw new Error(`This should only be run on the base mod`);
 		this.dex.includeMods();
@@ -582,6 +623,11 @@ export class DexFormats {
 		if (!Array.isArray(Formats)) {
 			throw new TypeError(`Exported property 'Formats' from "./config/formats.ts" must be an array`);
 		}
+
+		// Start building mods on the next column (should usually be 2)
+		const lastColumn = Math.max(1, ...Formats.map(f => f.column || 0));
+		Formats = [...Formats, ...this.buildModFormats(lastColumn + 1)];
+
 		if (officialFormats) Formats = mergeFormatLists(Formats as any, officialFormats);
 
 		let section = '';
