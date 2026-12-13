@@ -1,6 +1,4 @@
-import { FormatData } from '../../../sim/dex-formats';
-
-export const Formats: FormatData[] = [
+export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 	{
 		name: "[Gen 9 NatDex] Cheat Codes",
 		desc: `The first letter of each Pokemon on your team, and each of their moves, form Codes that give your Pokemon and Team special effects.`,
@@ -11,9 +9,9 @@ export const Formats: FormatData[] = [
 		],
 		mod: 'gen9cheatcodes',
 		debug: true,
-		ruleset: ['Standard NatDex', 'Terastal Clause', 'CCV'],
+		ruleset: ['Standard NatDex', 'CCV'],
 		banlist: [
-			'ND Uber', 'ND AG', 'Arena Trap', 'Moody', 'Power Construct', 'Shadow Tag', 'King\'s Rock',
+			'ND AG', 'Arena Trap', 'Moody', 'Power Construct', 'Shadow Tag', 'King\'s Rock',
 			'Quick Claw', 'Razor Fang', 'Assist', 'Baton Pass', 'Last Respects', 'Shed Tail'
 		],
 		onSwitchIn(pokemon) {
@@ -50,25 +48,25 @@ export const Formats: FormatData[] = [
 			}
 		},
 		onBeforeSwitchIn(pokemon) {
-			if (pokemon.m.innates) {
-				for (const innates of pokemon.m.innates) {
-					if (pokemon.hasAbility(innates)) continue;
-					const effect = 'ability:' + this.toID(innates);
+			if (pokemon.m.abilities) {
+				for (const ability of pokemon.m.abilities) {
+					if (pokemon.hasAbility(ability)) continue;
+					const effect = 'ability:' + this.toID(ability);
 					pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
 				}
 			}
 		},
 		onSwitchOut(pokemon) {
-			for (const innates of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
-				pokemon.removeVolatile(innates);
+			for (const abilities of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+				pokemon.removeVolatile(abilities);
 			}
 			const code = pokemon.m.codes;
 			if (code['team']) pokemon.removeVolatile(code['team']);
 			if (code['set']) pokemon.removeVolatile(code['set']);
 		},
 		onFaint(pokemon) {
-			for (const innates of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
-				const innateEffect = this.dex.conditions.get(innates) as Effect;
+			for (const abilities of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+				const innateEffect = this.dex.conditions.get(abilities) as Effect;
 				this.singleEvent('End', innateEffect, null, pokemon);
 			}
 		},

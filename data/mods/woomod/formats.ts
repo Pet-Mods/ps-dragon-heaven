@@ -1,6 +1,4 @@
-import { FormatData } from '../../../sim/dex-formats';
-
-export const Formats: FormatData[] = [
+export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 	{
 		name: "[Gen 9] Woomod",
 		desc: `woo mod`,
