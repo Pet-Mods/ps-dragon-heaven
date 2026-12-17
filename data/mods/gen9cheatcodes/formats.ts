@@ -5,6 +5,7 @@ export const Formats: import('../../../sim/dex-formats').FormatData[] = [
 		threads: [
 			`&bullet; <a href="https://www.smogon.com/forums/threads/3789229/">Smogon Thread</a>`,
 			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1x1Nz2d2M9EwlcvDzFvzSOKVo_mKHxP8p35a_h7zr-Os/">Codes Sheet</a>`,
+			`&bullet; <a href="https://charizard8888.github.io/Pet-Mods-Workshop/cheat_codes.html">Cheat Codes Finder Tool</a>`,
 			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1x1Nz2d2M9EwlcvDzFvzSOKVo_mKHxP8p35a_h7zr-Os/edit?gid=1258363109#gid=1258363109">Sample Sets</a>`,
 		],
 		mod: 'gen9cheatcodes',
